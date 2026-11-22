@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>このせんしゅは だれ？</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F2A1F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="だれ？クイズ">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap">
+</head>
+<body>
+<style>
+html{-webkit-tap-highlight-color:transparent}
+:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+img{max-width:100%}[hidden]{display:none!important}
+body{overscroll-behavior-y:none}
+
+/* 1画面アプリ・縦持ち前提。スタジアムの夜のピッチを下地に、ライムを1色だけ効かせる。 */
+:root{
+  --bg:#0F2A1F; --card:#163C2D; --card2:#12332A; --line:#2E5A48;
+  --fg:#F3F7EE; --muted:#B9D1C3; --accent:#C8F43B; --accent-ink:#0F2A1F;
+  --gold:#FFB347; --gold-ink:#1A1400; --paper:#F3F7EE; --paper-ink:#0F2A1F; --paper-muted:#4F6B5C; --paper-card:#FFFFFF;
+  --font:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Yu Gothic',sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+rt{font-size:10px;font-weight:400;color:var(--muted)}
+.paper rt{color:var(--paper-muted)}
+#app{min-height:100%;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 16px;max-width:480px;margin:0 auto}
+.screen{display:flex;flex-direction:column;gap:14px;flex-grow:1}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.iconbtn{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:var(--fg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pill{height:36px;padding:0 14px;border-radius:18px;background:var(--card);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill.gold{background:var(--gold);color:var(--gold-ink);font-weight:900;font-size:15px}
+.pill.lime{background:var(--accent);color:var(--accent-ink);font-weight:900}
+h1{font-size:28px;font-weight:900;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:15px;font-weight:700;color:var(--muted);margin:0}
+.sub{font-size:13px;color:var(--muted)}
+.card{padding:14px 16px;border-radius:16px;background:var(--card)}
+.row{display:flex;align-items:center;gap:12px}
+.col{display:flex;flex-direction:column;gap:10px}
+.grow{flex-grow:1;min-width:0}
+.spacer{flex-grow:1}
+.num{min-width:32px;height:32px;border-radius:16px;background:var(--accent);color:var(--accent-ink);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.num.dim{background:var(--line)}
+.hint{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:var(--card);font-weight:700}
+.hint.locked{opacity:.55;background:var(--card2);font-weight:400;color:var(--muted)}
+.hintbtn{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:#1F4D3A;border:2px dashed #5E8C75;color:var(--fg);text-align:left;width:100%;font-weight:700;font-size:15px}
+.hintbtn .cost{color:var(--gold);font-size:13px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choice{min-height:64px;border-radius:18px;border:0;background:var(--paper);color:var(--paper-ink);font-size:17px;font-weight:900;padding:8px;line-height:1.2}
+.choice.ok{background:var(--accent)}
+.choice.ng{background:#5E8C75;color:var(--fg)}
+.choice:disabled{cursor:default}
+.big{height:56px;border-radius:18px;border:0;background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.big.ghost{background:transparent;border:2px solid var(--accent);color:var(--accent)}
+.big.quiet{background:var(--card);color:var(--fg);font-weight:700}
+.level{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:var(--card);color:var(--fg);border:0;text-align:left;width:100%}
+.level .n{min-width:52px;height:52px;border-radius:14px;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+.level .t{font-size:18px;font-weight:900}
+.level .d{font-size:13px;color:var(--muted)}
+.level>div:last-child{white-space:nowrap;flex-shrink:0}
+.level.hot{background:var(--accent);color:var(--accent-ink)}
+.level.hot .n{background:var(--accent-ink);color:var(--accent)}
+.level.hot .d{color:#2E5A48;font-weight:700}
+.flag{border-radius:12px;flex-shrink:0;border:1px solid rgba(255,255,255,.15)}
+.tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--line);color:var(--fg);white-space:nowrap}
+.more{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--card);border:0;color:var(--fg);text-align:left;width:100%}
+.more .ic{min-width:40px;height:40px;border-radius:12px;background:var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.more .q{font-size:15px;font-weight:900}
+.more .a{font-size:13px;color:var(--muted)}
+.more .a.hidden-a{color:var(--accent)}
+.tabs{display:flex;justify-content:space-around;gap:8px;padding-top:6px;border-top:1px solid var(--line)}
+.tab{background:none;border:0;color:var(--muted);font-size:12px;font-weight:700;height:44px;padding:0 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tab.on{color:var(--accent)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pcard{padding:10px;border-radius:14px;background:var(--card);border:0;color:var(--fg);display:flex;flex-direction:column;gap:6px;text-align:left;min-height:96px}
+.pcard .nm{font-size:13px;font-weight:900;line-height:1.2}
+.pcard .ps{font-size:11px;color:var(--muted)}
+.pcard.lock{background:var(--card2);border:2px dashed var(--line);align-items:center;justify-content:center;color:#5E8C75}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{font-size:13px;font-weight:700;padding:8px 12px;border-radius:14px;background:var(--card);color:var(--fg);border:0;white-space:nowrap}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+input[type=text],input[type=password]{width:100%;height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card2);color:var(--fg);font-size:17px;font-family:inherit;padding:0 14px}
+.paper{background:var(--paper);color:var(--paper-ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.paper .sub{color:var(--paper-muted)}
+.paper h2{color:var(--paper-muted)}
+.stat{padding:12px;border-radius:14px;background:var(--paper-card);display:flex;flex-direction:column;gap:2px}
+.stat .l{font-size:12px;color:var(--paper-muted)}
+.stat .v{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:12px;font-weight:700}
+.pcardw{padding:14px;border-radius:16px;background:var(--paper-card);display:flex;flex-direction:column;gap:10px}
+.pcardw .t{font-size:15px;font-weight:900}
+.bar{display:flex;align-items:center;gap:10px;font-size:13px}
+.bar .l{width:84px;color:var(--paper-muted);flex-shrink:0}
+.bar .tr{flex-grow:1;height:14px;border-radius:7px;background:#DCE8DF;overflow:hidden}
+.bar .fl{height:14px;background:var(--paper-ink);border-radius:7px}
+.bar .pc{width:40px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.ptag{font-size:13px;font-weight:700;padding:6px 12px;border-radius:14px;background:#DCE8DF;color:var(--paper-ink)}
+.ptag.hot{background:var(--paper-ink);color:var(--paper)}
+.ptag.req{background:#FFE9C7}
+.note{padding:14px;border-radius:16px;background:var(--paper-ink);color:var(--paper);font-size:13px;line-height:1.5;display:flex;gap:10px;align-items:flex-start}
+.smallbtn{height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--accent);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.paper .smallbtn{background:#DCE8DF;color:var(--paper-ink)}
+.result{font-size:40px;font-weight:900;color:var(--accent);line-height:1.1}
+.result.ng{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font-weight:900;padding:12px 20px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:20}
+@media (prefers-reduced-motion:no-preference){.choice,.big,.level{transition:transform .08s}.choice:active,.big:active,.level:active{transform:scale(.97)}}
+</style>
+
+<div id="app"></div>
+
+<script>
+/* =========================================================
+   選手データ　※所属クラブ・背番号は 2026年11月22日に確認。冬の移籍（1月）のあとに 見直す。
+   変えるときは この配列の 該当行だけ 直せばよい。
+   ふりがなは 「漢字《よみ》」 の形で書く。
+   hints: ep(エピソード・いちばん むずかしい) / car(クラブ歴) / num(背番号・ポジション) / nat(国) / club(今のクラブ)
+   ========================================================= */
+const FLAG={
+ NOR:'linear-gradient(90deg,#BA0C2F 0 28%,#fff 28% 36%,#00205B 36% 52%,#fff 52% 60%,#BA0C2F 60%)',
+ ESP:'linear-gradient(180deg,#AA151B 0 25%,#F1BF00 25% 75%,#AA151B 75%)',
+ FRA:'linear-gradient(90deg,#0055A4 0 33%,#fff 33% 66%,#EF4135 66%)',
+ POR:'linear-gradient(90deg,#006600 0 40%,#FF0000 40%)',
+ ARG:'linear-gradient(180deg,#74ACDF 0 33%,#fff 33% 66%,#74ACDF 66%)',
+ ENG:'linear-gradient(90deg,transparent 42%,#C8102E 42% 58%,transparent 58%),linear-gradient(180deg,transparent 42%,#C8102E 42% 58%,transparent 58%),#fff',
+ BRA:'radial-gradient(circle,#012169 0 26%,#FEDD00 27% 46%,#009739 47%)',
+ EGY:'linear-gradient(180deg,#CE1126 0 33%,#fff 33% 66%,#000 66%)',
+ BEL:'linear-gradient(90deg,#000 0 33%,#FDDA24 33% 66%,#EF3340 66%)',
+ POL:'linear-gradient(180deg,#fff 0 50%,#DC143C 50%)',
+ KOR:'radial-gradient(circle,#CD2E3A 0 16%,#0047A0 16% 28%,#fff 29%)',
+ NED:'linear-gradient(180deg,#AE1C28 0 33%,#fff 33% 66%,#21468B 66%)',
+ GER:'linear-gradient(180deg,#000 0 33%,#DD0000 33% 66%,#FFCE00 66%)',
+ ITA:'linear-gradient(90deg,#009246 0 33%,#fff 33% 66%,#CE2B37 66%)',
+ MAR:'radial-gradient(circle,#006233 0 18%,#C1272D 19%)',
+ JPN:'radial-gradient(circle,#BC002D 0 30%,#fff 31%)',
+ CRO:'linear-gradient(180deg,#FF0000 0 33%,#fff 33% 66%,#171796 66%)',
+ SWE:'linear-gradient(90deg,transparent 30%,#FECC02 30% 42%,transparent 42%),linear-gradient(180deg,transparent 40%,#FECC02 40% 60%,transparent 60%),#006AA7',
+ HUN:'linear-gradient(180deg,#CE2939 0 33%,#fff 33% 66%,#477050 66%)',
+ ECU:'linear-gradient(180deg,#FFDD00 0 50%,#034EA2 50% 75%,#ED1C24 75%)',
+ CMR:'linear-gradient(90deg,#007A5E 0 33%,#CE1126 33% 66%,#FCD116 66%)',
+ SVN:'linear-gradient(180deg,#fff 0 33%,#0057B8 33% 66%,#ED1C24 66%)',
+ URU:'repeating-linear-gradient(180deg,#fff 0 11%,#0038A8 11% 22%)',
+ TUR:'radial-gradient(circle at 40% 50%,#fff 0 18%,#E30A17 19%)',
+ COL:'linear-gradient(180deg,#FCD116 0 50%,#003893 50% 75%,#CE1126 75%)',
+ GUI:'linear-gradient(90deg,#CE1126 0 33%,#FCD116 33% 66%,#009460 66%)',
+ USA:'linear-gradient(#3C3B6E,#3C3B6E) 0 0/42% 54% no-repeat,repeating-linear-gradient(180deg,#B22234 0 7.7%,#fff 7.7% 15.4%)',
+ SCO:'linear-gradient(to top right,transparent 44%,#fff 44% 56%,transparent 56%),linear-gradient(to bottom right,transparent 44%,#fff 44% 56%,transparent 56%),#005EB8',
+ GEO:'radial-gradient(circle at 22% 24%,#FF0000 0 7%,transparent 8%),radial-gradient(circle at 78% 24%,#FF0000 0 7%,transparent 8%),radial-gradient(circle at 22% 76%,#FF0000 0 7%,transparent 8%),radial-gradient(circle at 78% 76%,#FF0000 0 7%,transparent 8%),linear-gradient(90deg,transparent 44%,#FF0000 44% 56%,transparent 56%),linear-gradient(180deg,transparent 43%,#FF0000 43% 57%,transparent 57%),#fff',
+ GHA:'linear-gradient(180deg,#CE1126 0 33%,#FCD116 33% 66%,#006B3F 66%)'
+};
+const NAT={NOR:'ノルウェー',ESP:'スペイン',FRA:'フランス',POR:'ポルトガル',ARG:'アルゼンチン',ENG:'イングランド',BRA:'ブラジル',EGY:'エジプト',BEL:'ベルギー',POL:'ポーランド',KOR:'韓国《かんこく》',NED:'オランダ',GER:'ドイツ',ITA:'イタリア',MAR:'モロッコ',JPN:'日本《にほん》',CRO:'クロアチア',SWE:'スウェーデン',HUN:'ハンガリー',ECU:'エクアドル',CMR:'カメルーン',SVN:'スロベニア',URU:'ウルグアイ',TUR:'トルコ',COL:'コロンビア',GUI:'ギニア',USA:'アメリカ',SCO:'スコットランド',GEO:'ジョージア',GHA:'ガーナ'};
+
+const P=[
+{id:'haaland',name:'ハーランド',full:'アーリング・ハーランド',nat:'NOR',pos:'FW',num:9,club:'マンチェスター・シティ',
+ ep:'ユースの ころは ブリーネ という 小《ちい》さな クラブに いた',car:'ザルツブルク、ドルトムントの 黄色《きいろ》い クラブで 大活躍《だいかつやく》',
+ birth:'イギリスの リーズ 生《う》まれ。お父《とう》さんも リーズの 選手《せんしゅ》だった',debut:'2016年《ねん》、15歳《さい》で ブリーネ',link:'bellingham',linkText:'おなじ ドルトムントに いた ベリンガム'},
+{id:'yamal',name:'ヤマル',full:'ラミン・ヤマル',nat:'ESP',pos:'FW',num:10,club:'バルセロナ',
+ ep:'赤《あか》ちゃんの ころ、メッシと いっしょに 写真《しゃしん》を とった',car:'7歳《さい》から バルセロナの ユース「ラ・マシア」。17歳《さい》で ユーロ 2024 優勝《ゆうしょう》',
+ birth:'バルセロナの 近《ちか》く、エスプルゲス 生《う》まれ（2007年《ねん》）',debut:'2023年《ねん》、15歳《さい》で バルセロナ',link:'messi',linkText:'赤《あか》ちゃんの ころに 会《あ》った メッシ'},
+{id:'mbappe',name:'エムバペ',full:'キリアン・エムバペ',nat:'FRA',pos:'FW',num:10,club:'レアル・マドリード',
+ ep:'パリの となりの 町《まち》、ボンディで 育《そだ》った',car:'モナコで デビュー。PSG を へて、19歳《さい》で W杯《はい》 優勝《ゆうしょう》（2018）',
+ birth:'パリ 生《う》まれ、ボンディ 育《そだ》ち',debut:'2015年《ねん》、16歳《さい》で モナコ',link:'hakimi',linkText:'PSG で なかよしだった ハキミ'},
+{id:'ronaldo',name:'クリスティアーノ・ロナウド',full:'クリスティアーノ・ロナウド',nat:'POR',pos:'FW',num:7,club:'アル・ナスル',
+ ep:'大西洋《たいせいよう》の 島《しま》、マデイラ島《とう》で 生《う》まれた',car:'スポルティング → マンチェスター・ユナイテッド → レアル → ユベントス → ユナイテッド。代表《だいひょう》の 最多《さいた》ゴール',
+ birth:'マデイラ島《とう》の フンシャル 生《う》まれ',debut:'2002年《ねん》、17歳《さい》で スポルティング',link:'bruno',linkText:'ポルトガル代表《だいひょう》で いっしょの ブルーノ・フェルナンデス'},
+{id:'messi',name:'メッシ',full:'リオネル・メッシ',nat:'ARG',pos:'FW',num:10,club:'インテル・マイアミ',
+ ep:'13歳《さい》で アルゼンチンから スペインに わたり、ラ・マシアに 入《はい》った',car:'バルセロナで 21年《ねん》。PSG を へて、2022年《ねん》 W杯《はい》で 優勝《ゆうしょう》',
+ birth:'アルゼンチンの ロサリオ 生《う》まれ',debut:'2004年《ねん》、17歳《さい》で バルセロナ',link:'iniesta',linkText:'バルセロナで パスを 出《だ》しつづけた イニエスタ'},
+{id:'bellingham',name:'ベリンガム',full:'ジュード・ベリンガム',nat:'ENG',pos:'MF',num:5,club:'レアル・マドリード',
+ ep:'最初《さいしょ》の クラブ バーミンガムは、かれの 22番《ばん》を 永久欠番《えいきゅうけつばん》に した',car:'バーミンガム → ドルトムント → レアル・マドリード',
+ birth:'イングランドの ストゥアブリッジ 生《う》まれ',debut:'2019年《ねん》、16歳《さい》で バーミンガム',link:'haaland',linkText:'ドルトムントで いっしょだった ハーランド'},
+{id:'vinicius',name:'ヴィニシウス',full:'ヴィニシウス・ジュニオール',nat:'BRA',pos:'FW',num:7,club:'レアル・マドリード',
+ ep:'チャンピオンズリーグ 決勝《けっしょう》で 2回《かい》 ゴール（2022・2024）',car:'ブラジルの フラメンゴから 18歳《さい》で レアル・マドリードへ',
+ birth:'リオの そばの サン・ゴンサロ 生《う》まれ',debut:'2017年《ねん》、16歳《さい》で フラメンゴ',link:'mbappe',linkText:'レアルで ならぶ エムバペ'},
+{id:'kane',name:'ケイン',full:'ハリー・ケイン',nat:'ENG',pos:'FW',num:9,club:'バイエルン',
+ ep:'2026年《ねん》の バロンドール。イングランドの 選手《せんしゅ》では 25年《ねん》ぶり',car:'若《わか》い ころは 4つの クラブに レンタル → トッテナムで 長《なが》く プレー → バイエルン',
+ birth:'ロンドンの ウォルサムストウ 生《う》まれ',debut:'2009年《ねん》、16歳《さい》で トッテナム',link:'son',linkText:'トッテナムで コンビだった ソン・フンミン'},
+{id:'salah',name:'サラー',full:'モハメド・サラー',nat:'EGY',pos:'FW',num:10,club:'トラブゾンスポル（トルコ）',
+ ep:'エジプトの 小《ちい》さな 村《むら》から、毎日《まいにち》 何時間《なんじかん》も かけて 練習《れんしゅう》に 通《かよ》った',car:'バーゼル → チェルシー → ローマ → リヴァプールで 9年《ねん》 → トラブゾンスポル',
+ birth:'エジプトの ナグリグ村《むら》 生《う》まれ',debut:'2010年《ねん》、エル・モカウルーン',link:'vandijk',linkText:'リヴァプールの 守《まも》りの 柱《はしら》 ファン・ダイク'},
+{id:'debruyne',name:'デ・ブライネ',full:'ケヴィン・デ・ブライネ',nat:'BEL',pos:'MF',num:11,club:'ナポリ',
+ ep:'チェルシーでは あまり 出場《しゅつじょう》できず、ドイツで 大《おお》きく 成長《せいちょう》した',car:'ヘンク → チェルシー → ヴォルフスブルク → マンチェスター・シティで 10年《ねん》',
+ birth:'ベルギーの ドロンゲン 生《う》まれ',debut:'2009年《ねん》、ヘンク',link:'haaland',linkText:'シティで パスを 送《おく》った ハーランド'},
+{id:'rodri',name:'ロドリ',full:'ロドリ',nat:'ESP',pos:'MF',num:16,club:'バルセロナ',
+ ep:'2024年《ねん》の バロンドール（世界《せかい》 一番《いちばん》の 選手《せんしゅ》）を とった',car:'ビジャレアル → アトレティコ → マンチェスター・シティ → バルセロナ',
+ birth:'マドリード 生《う》まれ',debut:'2015年《ねん》、ビジャレアル',link:'pedri',linkText:'バルサの まん中《なか》で ならぶ ペドリ'},
+{id:'pedri',name:'ペドリ',full:'ペドリ',nat:'ESP',pos:'MF',num:8,club:'バルセロナ',
+ ep:'カナリア諸島《しょとう》の テネリフェ島《とう》 出身《しゅっしん》',car:'ラス・パルマスで デビューし、バルセロナへ。ユーロ 2020 の ヤング・プレーヤー賞《しょう》',
+ birth:'テネリフェ島《とう》の テゲステ 生《う》まれ',debut:'2019年《ねん》、16歳《さい》で ラス・パルマス',link:'yamal',linkText:'バルセロナの 相棒《あいぼう》 ヤマル'},
+{id:'raphinha',name:'ラフィーニャ',full:'ラフィーニャ',nat:'BRA',pos:'FW',num:11,club:'バルセロナ',
+ ep:'イングランドの リーズで ブレイクしてから スペインへ',car:'ポルトガル → フランス → リーズ → バルセロナ',
+ birth:'ブラジルの ポルト・アレグレ 生《う》まれ',debut:'2016年《ねん》、ヴィトーリア・ギマランイス',link:'vinicius',linkText:'ブラジル代表《だいひょう》で いっしょの ヴィニシウス'},
+{id:'lewandowski',name:'レヴァンドフスキ',full:'ロベルト・レヴァンドフスキ',nat:'POL',pos:'FW',num:9,club:'シカゴ・ファイアー（アメリカ）',
+ ep:'9分間《ふんかん》で 5ゴールを 決《き》めた ことが ある（2015）',car:'ドルトムント → バイエルンで 8年《ねん》 → バルセロナ → シカゴ・ファイアー',
+ birth:'ポーランドの ワルシャワ 生《う》まれ',debut:'2006年《ねん》、ズニチ・プルシュクフ',link:'kane',linkText:'バイエルンの 9番《ばん》を 引《ひ》きついだ ケイン'},
+{id:'saka',name:'サカ',full:'ブカヨ・サカ',nat:'ENG',pos:'FW',num:7,club:'アーセナル',
+ ep:'7歳《さい》から ずっと おなじ クラブの ユースに いる',car:'アーセナルの ユース「ヘイル・エンド」から 一筋《ひとすじ》',
+ birth:'ロンドンの イーリング 生《う》まれ',debut:'2018年《ねん》、17歳《さい》で アーセナル',link:'odegaard',linkText:'アーセナルの キャプテン ウーデゴール'},
+{id:'odegaard',name:'ウーデゴール',full:'マルティン・ウーデゴール',nat:'NOR',pos:'MF',num:8,club:'アーセナル',
+ ep:'16歳《さい》で レアル・マドリードに 入《はい》った',car:'レアル → レンタル いろいろ → アーセナルで キャプテン',
+ birth:'ノルウェーの ドランメン 生《う》まれ',debut:'2014年《ねん》、15歳《さい》で ストレームスゴドセト',link:'haaland',linkText:'ノルウェー代表《だいひょう》の 相棒《あいぼう》 ハーランド'},
+{id:'foden',name:'フォーデン',full:'フィル・フォーデン',nat:'ENG',pos:'MF',num:47,club:'マンチェスター・シティ',
+ ep:'U-17 W杯《はい》で 一番《いちばん》の 選手《せんしゅ》に えらばれた（2017）',car:'マンチェスター・シティの ユースから ずっと',
+ birth:'マンチェスターの そば、ストックポート 生《う》まれ',debut:'2017年《ねん》、17歳《さい》で シティ',link:'palmer',linkText:'おなじ シティ ユース 育《そだ》ちの パーマー'},
+{id:'son',name:'ソン・フンミン',full:'ソン・フンミン',nat:'KOR',pos:'FW',num:7,club:'ロサンゼルスFC',
+ ep:'アジア大会《たいかい》で 金《きん》メダル（2018）',car:'ハンブルク → レバークーゼン → トッテナムで 10年《ねん》',
+ birth:'韓国《かんこく》の 春川《チュンチョン》 生《う》まれ',debut:'2010年《ねん》、18歳《さい》で ハンブルク',link:'kane',linkText:'トッテナムで コンビだった ケイン'},
+{id:'palmer',name:'パーマー',full:'コール・パーマー',nat:'ENG',pos:'MF',num:10,club:'チェルシー',
+ ep:'ゴールの あと、寒《さむ》そうに ふるえる ポーズを する',car:'マンチェスター・シティ → チェルシー。ユーロ 2024 決勝《けっしょう》で ゴール',
+ birth:'マンチェスターの ワイゼンショー 生《う》まれ',debut:'2020年《ねん》、18歳《さい》で シティ',link:'foden',linkText:'シティ ユースの 先輩《せんぱい》 フォーデン'},
+{id:'bruno',name:'ブルーノ・フェルナンデス',full:'ブルーノ・フェルナンデス',nat:'POR',pos:'MF',num:8,club:'マンチェスター・ユナイテッド',
+ ep:'17歳《さい》で イタリアの クラブに 行《い》った',car:'ノヴァーラ → ウディネーゼ → サンプドリア → スポルティング → ユナイテッド',
+ birth:'ポルトガルの マイア 生《う》まれ',debut:'2012年《ねん》、ノヴァーラ',link:'ronaldo',linkText:'ポルトガル代表《だいひょう》の キャプテン クリスティアーノ・ロナウド'},
+{id:'vandijk',name:'ファン・ダイク',full:'フィルジル・ファン・ダイク',nat:'NED',pos:'DF',num:4,club:'リヴァプール',
+ ep:'移籍《いせき》したとき、DF として 世界《せかい》で 一番《いちばん》 高《たか》い 値段《ねだん》だった（2018）',car:'フローニンゲン → セルティック → サウサンプトン → リヴァプール',
+ birth:'オランダの ブレダ 生《う》まれ',debut:'2011年《ねん》、フローニンゲン',link:'salah',linkText:'リヴァプールで 長《なが》く いっしょだった サラー'},
+{id:'alisson',name:'アリソン',full:'アリソン・ベッカー',nat:'BRA',pos:'GK',num:1,club:'リヴァプール',
+ ep:'ゴールキーパーなのに、ヘディングで ゴールを 決《き》めた（2021）',car:'インテルナシオナル → ローマ → リヴァプール',
+ birth:'ブラジルの ノヴォ・アンブルゴ 生《う》まれ',debut:'2013年《ねん》、インテルナシオナル',link:'vandijk',linkText:'目《め》の 前《まえ》で 守《まも》る ファン・ダイク'},
+{id:'musiala',name:'ムシアラ',full:'ジャマル・ムシアラ',nat:'GER',pos:'MF',num:10,club:'バイエルン',
+ ep:'7歳《さい》から イングランドで 育《そだ》ち、チェルシーの ユースに いた',car:'チェルシー ユース → バイエルン',
+ birth:'ドイツの シュトゥットガルト 生《う》まれ',debut:'2020年《ねん》、17歳《さい》で バイエルン',link:'kimmich',linkText:'バイエルンの キャプテン キミッヒ'},
+{id:'kimmich',name:'キミッヒ',full:'ヨシュア・キミッヒ',nat:'GER',pos:'MF',num:6,club:'バイエルン',
+ ep:'RB ライプツィヒが まだ 3部《ぶ》だった ころに いた',car:'シュトゥットガルト ユース → ライプツィヒ → バイエルン',
+ birth:'ドイツの ロットヴァイル 生《う》まれ',debut:'2013年《ねん》、ライプツィヒ',link:'neuer',linkText:'バイエルンの 守護神《しゅごしん》 ノイアー'},
+{id:'neuer',name:'ノイアー',full:'マヌエル・ノイアー',nat:'GER',pos:'GK',num:1,club:'バイエルン',
+ ep:'ゴールを 出《で》て 守《まも》る「スイーパー・キーパー」で 有名《ゆうめい》',car:'シャルケ → バイエルン。2014年《ねん》 W杯《はい》で 一番《いちばん》の GK',
+ birth:'ドイツの ゲルゼンキルヒェン 生《う》まれ',debut:'2006年《ねん》、シャルケ',link:'kimmich',linkText:'バイエルンの まん中《なか》 キミッヒ'},
+{id:'dembele',name:'デンベレ',full:'ウスマン・デンベレ',nat:'FRA',pos:'FW',num:10,club:'パリ・サンジェルマン',
+ ep:'右足《みぎあし》も 左足《ひだりあし》も おなじように つかえる',car:'レンヌ → ドルトムント → バルセロナ → PSG。2025年《ねん》 バロンドール',
+ birth:'フランスの ヴェルノン 生《う》まれ',debut:'2015年《ねん》、18歳《さい》で レンヌ',link:'mbappe',linkText:'PSG と フランス代表《だいひょう》で いっしょの エムバペ'},
+{id:'donnarumma',name:'ドンナルンマ',full:'ジャンルイジ・ドンナルンマ',nat:'ITA',pos:'GK',num:1,club:'マンチェスター・シティ',
+ ep:'16歳《さい》で セリエA に デビューした',car:'ミラン → PSG → マンチェスター・シティ。ユーロ 2020 で 一番《いちばん》の 選手《せんしゅ》',
+ birth:'イタリアの カステッランマーレ・ディ・スタービア 生《う》まれ',debut:'2015年《ねん》、16歳《さい》で ミラン',link:'haaland',linkText:'シティで いっしょの ハーランド'},
+{id:'hakimi',name:'ハキミ',full:'アシュラフ・ハキミ',nat:'MAR',pos:'DF',num:2,club:'パリ・サンジェルマン',
+ ep:'スペインで 生《う》まれたが、モロッコ代表《だいひょう》を えらんだ',car:'レアル ユース → ドルトムント → インテル → PSG',
+ birth:'マドリード 生《う》まれ',debut:'2017年《ねん》、18歳《さい》で レアル・マドリード',link:'mbappe',linkText:'PSG で なかよしだった エムバペ'},
+{id:'vitinha',name:'ヴィティーニャ',full:'ヴィティーニャ',nat:'POR',pos:'MF',num:17,club:'パリ・サンジェルマン',
+ ep:'イングランドの ウルブスに レンタルされた ことが ある',car:'ポルト → PSG',
+ birth:'ポルトガルの サント・ティルソ 生《う》まれ',debut:'2020年《ねん》、ポルト',link:'hakimi',linkText:'PSG の 右《みぎ》サイド ハキミ'},
+{id:'neymar',name:'ネイマール',full:'ネイマール',nat:'BRA',pos:'FW',num:10,club:'サントス',
+ ep:'移籍《いせき》の 値段《ねだん》が 世界《せかい》で 一番《いちばん》 高《たか》かった（2017）',car:'サントス → バルセロナ → PSG → アル・ヒラル → サントス',
+ birth:'ブラジルの モジ・ダス・クルーゼス 生《う》まれ',debut:'2009年《ねん》、17歳《さい》で サントス',link:'messi',linkText:'バルセロナで MSN を 組《く》んだ メッシ'},
+{id:'kubo',name:'久保《くぼ》 建英《たけふさ》',full:'久保 建英',nat:'JPN',pos:'MF',num:14,club:'レアル・ソシエダ',
+ ep:'10歳《さい》で バルセロナの ラ・マシアに 入《はい》った',car:'FC東京《とうきょう》 → レアル・マドリード → レンタル → レアル・ソシエダ',
+ birth:'神奈川《かながわ》の 川崎《かわさき》 生《う》まれ',debut:'2017年《ねん》、15歳《さい》で FC東京《とうきょう》',link:'mitoma',linkText:'日本代表《にほんだいひょう》の 三笘《みとま》'},
+{id:'mitoma',name:'三笘《みとま》 薫《かおる》',full:'三笘 薫',nat:'JPN',pos:'FW',num:22,club:'ブライトン',
+ ep:'大学《だいがく》で ドリブルの 研究《けんきゅう》を して 論文《ろんぶん》を 書《か》いた',car:'川崎《かわさき》フロンターレ → ブライトン',
+ birth:'神奈川《かながわ》の 川崎《かわさき》 育《そだ》ち',debut:'2020年《ねん》、川崎《かわさき》フロンターレ',link:'kubo',linkText:'日本代表《にほんだいひょう》の 久保《くぼ》'},
+{id:'endo',name:'遠藤《えんどう》 航《わたる》',full:'遠藤 航',nat:'JPN',pos:'MF',num:3,club:'リヴァプール',
+ ep:'ドイツの シュトゥットガルトで キャプテンだった',car:'湘南《しょうなん》 → 浦和《うらわ》 → ベルギー → シュトゥットガルト → リヴァプール',
+ birth:'神奈川《かながわ》の 横浜《よこはま》 生《う》まれ',debut:'2010年《ねん》、湘南《しょうなん》ベルマーレ',link:'salah',linkText:'リヴァプールで いっしょだった サラー'},
+{id:'minamino',name:'南野《みなみの》 拓実《たくみ》',full:'南野 拓実',nat:'JPN',pos:'MF',num:18,club:'モナコ',
+ ep:'ザルツブルクで ハーランドと チームメイトだった',car:'セレッソ大阪《おおさか》 → ザルツブルク → リヴァプール → モナコ',
+ birth:'大阪《おおさか》の 泉佐野《いずみさの》 生《う》まれ',debut:'2012年《ねん》、17歳《さい》で セレッソ大阪《おおさか》',link:'haaland',linkText:'ザルツブルクで いっしょだった ハーランド'},
+{id:'enzo',name:'エンソ・フェルナンデス',full:'エンソ・フェルナンデス',nat:'ARG',pos:'MF',num:17,club:'マンチェスター・シティ',
+ ep:'2022年《ねん》 W杯《はい》で 一番《いちばん》の 若手《わかて》に えらばれた',car:'リーベル・プレート → ベンフィカ → チェルシー → マンチェスター・シティ',
+ birth:'アルゼンチンの サン・マルティン 生《う》まれ',debut:'2020年《ねん》、リーベル・プレート',link:'messi',linkText:'W杯《はい》を いっしょに とった メッシ'},
+{id:'rice',name:'ライス',full:'デクラン・ライス',nat:'ENG',pos:'MF',num:41,club:'アーセナル',
+ ep:'14歳《さい》の とき、チェルシーの ユースから「いらない」と 言《い》われた',car:'ウェストハムで キャプテン → アーセナル',
+ birth:'ロンドンの キングストン 生《う》まれ',debut:'2017年《ねん》、18歳《さい》で ウェストハム',link:'saka',linkText:'アーセナルの サカ'},
+{id:'courtois',name:'クルトワ',full:'ティボ・クルトワ',nat:'BEL',pos:'GK',num:1,club:'レアル・マドリード',
+ ep:'2022年《ねん》 チャンピオンズリーグ 決勝《けっしょう》で 9本《ほん》 セーブした',car:'ヘンク → チェルシー（アトレティコに 3年《ねん》 レンタル） → レアル',
+ birth:'ベルギーの ブレー 生《う》まれ',debut:'2009年《ねん》、ヘンク',link:'vinicius',linkText:'その 決勝《けっしょう》で ゴールを 決《き》めた ヴィニシウス'},
+{id:'modric',name:'モドリッチ',full:'ルカ・モドリッチ',nat:'CRO',pos:'MF',num:14,club:'ACミラン',
+ ep:'2018年《ねん》、メッシと ロナウド 以外《いがい》で ひさしぶりに バロンドールを とった',car:'ディナモ・ザグレブ → トッテナム → レアル・マドリードで 13年《ねん》 → ミラン',
+ birth:'クロアチアの ザダル 生《う》まれ',debut:'2003年《ねん》、ディナモ・ザグレブ',link:'ronaldo',linkText:'レアルで いっしょだった クリスティアーノ・ロナウド'},
+{id:'iniesta',name:'イニエスタ',full:'アンドレス・イニエスタ',nat:'ESP',pos:'MF',num:8,club:'引退《いんたい》（2024）',
+ ep:'2010年《ねん》 W杯《はい》 決勝《けっしょう》で、優勝《ゆうしょう》を 決《き》める ゴール',car:'バルセロナで 22年《ねん》 → 日本《にほん》の ヴィッセル神戸《こうべ》',
+ birth:'スペインの フエンテアルビージャ 生《う》まれ',debut:'2002年《ねん》、18歳《さい》で バルセロナ',link:'messi',linkText:'バルセロナの 相棒《あいぼう》 メッシ'},
+{id:'zidane',name:'ジダン',full:'ジネディーヌ・ジダン',nat:'FRA',pos:'MF',num:10,club:'引退《いんたい》（2006）',
+ ep:'1998年《ねん》 W杯《はい》 決勝《けっしょう》で ヘディング 2ゴール',car:'カンヌ → ボルドー → ユベントス → レアル・マドリード。監督《かんとく》としても CL 3連覇《れんぱ》',
+ birth:'フランスの マルセイユ 生《う》まれ',debut:'1989年《ねん》、17歳《さい》で カンヌ',link:'modric',linkText:'ジダン監督《かんとく》の もとで プレーした モドリッチ'},
+{id:'henry',name:'アンリ',full:'ティエリ・アンリ',nat:'FRA',pos:'FW',num:14,club:'引退《いんたい》（2014）',
+ ep:'負《ま》けなしで リーグ 優勝《ゆうしょう》した「無敗《むはい》の アーセナル」の エース（2004）',car:'モナコ → ユベントス → アーセナル → バルセロナ',
+ birth:'パリの そば、レ・ジュリス 生《う》まれ',debut:'1994年《ねん》、17歳《さい》で モナコ',link:'saka',linkText:'いまの アーセナルの エース サカ'},
+{id:'ronaldinho',name:'ロナウジーニョ',full:'ロナウジーニョ',nat:'BRA',pos:'FW',num:10,club:'引退《いんたい》（2015）',
+ ep:'レアルの ホームで ゴールを 決《き》めたら、相手《あいて》の ファンが 拍手《はくしゅ》した（2005）',car:'グレミオ → PSG → バルセロナ → ミラン。2005年《ねん》 バロンドール',
+ birth:'ブラジルの ポルト・アレグレ 生《う》まれ',debut:'1998年《ねん》、18歳《さい》で グレミオ',link:'messi',linkText:'バルセロナで 10番《ばん》を わたした メッシ'},
+/* ---- 追加：プレミアリーグ ---- */
+{id:'cherki',name:'シェルキ',full:'ラヤン・シェルキ',nat:'FRA',pos:'MF',num:10,club:'マンチェスター・シティ',
+ ep:'右足《みぎあし》も 左足《ひだりあし》も つかえる。16歳《さい》で リヨンから デビュー',car:'リヨン → マンチェスター・シティ',
+ birth:'フランスの リヨン 生《う》まれ',debut:'2019年《ねん》、16歳《さい》で リヨン',link:'haaland',linkText:'シティの エース ハーランド'},
+{id:'gvardiol',name:'グヴァルディオル',full:'ヨシュコ・グヴァルディオル',nat:'CRO',pos:'DF',num:24,club:'マンチェスター・シティ',
+ ep:'2022年《ねん》 W杯《はい》で、顔《かお》に マスクを つけて プレーした',car:'ディナモ・ザグレブ → ライプツィヒ → マンチェスター・シティ',
+ birth:'クロアチアの ザグレブ 生《う》まれ',debut:'2019年《ねん》、17歳《さい》で ディナモ・ザグレブ',link:'modric',linkText:'クロアチア代表《だいひょう》の 大先輩《だいせんぱい》 モドリッチ'},
+{id:'semenyo',name:'セメンヨ',full:'アントワーヌ・セメンヨ',nat:'GHA',pos:'FW',num:42,club:'マンチェスター・シティ',
+ ep:'子《こ》どもの ころ、いくつもの クラブの テストに 落《お》ちた',car:'ブリストル・シティ → ボーンマス → マンチェスター・シティ',
+ birth:'ロンドン 生《う》まれ。代表《だいひょう》は ガーナ',debut:'2018年《ねん》、ブリストル・シティ',link:'haaland',linkText:'シティで ならぶ ハーランド'},
+{id:'saliba',name:'サリバ',full:'ウィリアム・サリバ',nat:'FRA',pos:'DF',num:2,club:'アーセナル',
+ ep:'エムバペと おなじ 町《まち》 ボンディの 出身《しゅっしん》。エムバペの お父《とう》さんが コーチだった',car:'サンテティエンヌ → アーセナル（フランスに 3年《ねん》 レンタル）',
+ birth:'パリの となり、ボンディ 生《う》まれ',debut:'2018年《ねん》、17歳《さい》で サンテティエンヌ',link:'mbappe',linkText:'おなじ 町《まち》で 育《そだ》った エムバペ'},
+{id:'gyokeres',name:'ギェケレシュ',full:'ヴィクトル・ギェケレシュ',nat:'SWE',pos:'FW',num:14,club:'アーセナル',
+ ep:'ゴールの あと、両手《りょうて》で 口《くち》を かくす ポーズを する',car:'ブライトン → コヴェントリー → スポルティング → アーセナル',
+ birth:'スウェーデンの ストックホルム 生《う》まれ',debut:'2015年《ねん》、17歳《さい》で ブロマポイカルナ',link:'isak',linkText:'スウェーデン代表《だいひょう》の 相棒《あいぼう》 イサク'},
+{id:'eze',name:'エゼ',full:'エベレチ・エゼ',nat:'ENG',pos:'MF',num:10,club:'アーセナル',
+ ep:'子《こ》どもの ころ アーセナルの ユースを 出《だ》されたが、2025年《ねん》に もどってきた',car:'QPR → クリスタル・パレス（2025年《ねん》 FAカップ 決勝《けっしょう》で ゴール） → アーセナル',
+ birth:'ロンドンの グリニッジ 生《う》まれ',debut:'2017年《ねん》、18歳《さい》で QPR',link:'saka',linkText:'アーセナルの エース サカ'},
+{id:'wirtz',name:'ヴィルツ',full:'フロリアン・ヴィルツ',nat:'GER',pos:'MF',num:7,club:'リヴァプール',
+ ep:'17歳《さい》で、ブンデスリーガの 最年少《さいねんしょう》ゴール（当時《とうじ》）を 決《き》めた',car:'ケルン ユース → レバークーゼン（2024年《ねん》 負《ま》けなしで 優勝《ゆうしょう》） → リヴァプール',
+ birth:'ドイツの プルハイム 生《う》まれ',debut:'2020年《ねん》、17歳《さい》で レバークーゼン',link:'musiala',linkText:'ドイツ代表《だいひょう》の 相棒《あいぼう》 ムシアラ'},
+{id:'isak',name:'イサク',full:'アレクサンデル・イサク',nat:'SWE',pos:'FW',num:9,club:'リヴァプール',
+ ep:'2025年《ねん》、イギリスで 一番《いちばん》 高《たか》い 値段《ねだん》で 移籍《いせき》した',car:'AIK → ドルトムント → レアル・ソシエダ → ニューカッスル → リヴァプール',
+ birth:'スウェーデンの ソルナ 生《う》まれ',debut:'2016年《ねん》、16歳《さい》で AIK',link:'gyokeres',linkText:'スウェーデン代表《だいひょう》の 相棒《あいぼう》 ギェケレシュ'},
+{id:'szoboszlai',name:'ソボスライ',full:'ドミニク・ソボスライ',nat:'HUN',pos:'MF',num:8,club:'リヴァプール',
+ ep:'ハンガリー代表《だいひょう》の キャプテン。ザルツブルクで ハーランドと チームメイトだった',car:'ザルツブルク → ライプツィヒ → リヴァプール',
+ birth:'ハンガリーの セーケシュフェヘールヴァール 生《う》まれ',debut:'2018年《ねん》、17歳《さい》で ザルツブルク',link:'haaland',linkText:'ザルツブルクで いっしょだった ハーランド'},
+{id:'ekitike',name:'エキティケ',full:'ウーゴ・エキティケ',nat:'FRA',pos:'FW',num:22,club:'リヴァプール',
+ ep:'PSG では あまり 出《で》られず、ドイツで 花《はな》ひらいた',car:'スタッド・ランス → PSG → フランクフルト → リヴァプール',
+ birth:'フランスの ランス 生《う》まれ',debut:'2020年《ねん》、スタッド・ランス',link:'wirtz',linkText:'おなじ 夏《なつ》に リヴァプールに 来《き》た ヴィルツ'},
+{id:'caicedo',name:'カイセド',full:'モイセス・カイセド',nat:'ECU',pos:'MF',num:25,club:'チェルシー',
+ ep:'10人《にん》きょうだいの 末《すえ》っ子《こ》',car:'インデペンディエンテ・デル・バジェ → ブライトン → チェルシー',
+ birth:'エクアドルの サント・ドミンゴ 生《う》まれ',debut:'2019年《ねん》、17歳《さい》で インデペンディエンテ・デル・バジェ',link:'palmer',linkText:'チェルシーの 10番《ばん》 パーマー'},
+{id:'joaopedro',name:'ジョアン・ペドロ',full:'ジョアン・ペドロ',nat:'BRA',pos:'FW',num:9,club:'チェルシー',
+ ep:'2025年《ねん》 クラブW杯《はい》で、むかし いた フルミネンセ あいてに 2ゴール',car:'フルミネンセ → ワトフォード → ブライトン → チェルシー',
+ birth:'ブラジルの リベイラン・プレト 生《う》まれ',debut:'2019年《ねん》、17歳《さい》で フルミネンセ',link:'palmer',linkText:'チェルシーの 10番《ばん》 パーマー'},
+{id:'mbeumo',name:'エンベウモ',full:'ブライアン・エンベウモ',nat:'CMR',pos:'FW',num:19,club:'マンチェスター・ユナイテッド',
+ ep:'フランスで 生《う》まれたが、カメルーン代表《だいひょう》を えらんだ',car:'トロワ → ブレントフォード → マンチェスター・ユナイテッド',
+ birth:'フランスの アヴァロン 生《う》まれ',debut:'2018年《ねん》、トロワ',link:'bruno',linkText:'ユナイテッドの キャプテン ブルーノ・フェルナンデス'},
+{id:'cunha',name:'クーニャ',full:'マテウス・クーニャ',nat:'BRA',pos:'FW',num:10,club:'マンチェスター・ユナイテッド',
+ ep:'東京《とうきょう》オリンピックで 金《きん》メダルを とった',car:'シオン → ライプツィヒ → ヘルタ → アトレティコ → ウルブス → マンチェスター・ユナイテッド',
+ birth:'ブラジルの ジョアン・ペソア 生《う》まれ',debut:'2017年《ねん》、スイスの シオン',link:'bruno',linkText:'ユナイテッドの キャプテン ブルーノ・フェルナンデス'},
+{id:'sesko',name:'シェシュコ',full:'ベンヤミン・シェシュコ',nat:'SVN',pos:'FW',num:30,club:'マンチェスター・ユナイテッド',
+ ep:'ザルツブルクで、ハーランドの あとを ついだ 大型《おおがた》ストライカー',car:'ザルツブルク → ライプツィヒ → マンチェスター・ユナイテッド',
+ birth:'スロベニアの ラデチェ 生《う》まれ',debut:'2021年《ねん》、17歳《さい》で ザルツブルク',link:'haaland',linkText:'ザルツブルクの 先輩《せんぱい》 ハーランド'},
+{id:'vandeven',name:'ファン・デ・フェン',full:'ミッキー・ファン・デ・フェン',nat:'NED',pos:'DF',num:37,club:'トッテナム',
+ ep:'プレミアリーグで 一番《いちばん》 速《はや》い スピードを 記録《きろく》した ことが ある',car:'フォレンダム → ヴォルフスブルク → トッテナム',
+ birth:'オランダの ウォルメル 生《う》まれ',debut:'2019年《ねん》、18歳《さい》で フォレンダム',link:'vandijk',linkText:'オランダ代表《だいひょう》で ならぶ ファン・ダイク'},
+{id:'guimaraes',name:'ブルーノ・ギマランイス',full:'ブルーノ・ギマランイス',nat:'BRA',pos:'MF',num:39,club:'アーセナル',
+ ep:'背番号《せばんごう》は、タクシー運転手《うんてんしゅ》だった お父《とう》さんの 車《くるま》の 番号《ばんごう》',car:'アトレチコ・パラナエンセ → リヨン → ニューカッスル → アーセナル',
+ birth:'ブラジルの リオデジャネイロ 生《う》まれ',debut:'2015年《ねん》、アウダックス',link:'rice',linkText:'アーセナルで ならぶ ライス'},
+{id:'kamada',name:'鎌田《かまだ》 大地《だいち》',full:'鎌田 大地',nat:'JPN',pos:'MF',num:18,club:'クリスタル・パレス',
+ ep:'フランクフルトで ヨーロッパリーグ 優勝《ゆうしょう》（2022）、パレスで FAカップ 優勝《ゆうしょう》（2025）',car:'サガン鳥栖《とす》 → フランクフルト → ラツィオ → クリスタル・パレス',
+ birth:'愛媛《えひめ》の 伊予《いよ》 生《う》まれ',debut:'2015年《ねん》、18歳《さい》で サガン鳥栖《とす》',link:'mitoma',linkText:'日本代表《にほんだいひょう》の 三笘《みとま》'},
+/* ---- 追加：ラ・リーガ ---- */
+{id:'valverde',name:'バルベルデ',full:'フェデリコ・バルベルデ',nat:'URU',pos:'MF',num:8,club:'レアル・マドリード',
+ ep:'あだなは「小鳥《ことり》（パハリート）」',car:'ペニャロール → レアル・マドリード',
+ birth:'ウルグアイの モンテビデオ 生《う》まれ',debut:'2015年《ねん》、16歳《さい》で ペニャロール',link:'bellingham',linkText:'レアルの まん中《なか》で ならぶ ベリンガム'},
+{id:'rodrygo',name:'ロドリゴ',full:'ロドリゴ',nat:'BRA',pos:'FW',num:11,club:'レアル・マドリード',
+ ep:'2022年《ねん》 チャンピオンズリーグ 準決勝《じゅんけっしょう》で、90分《ぷん》から 2ゴール',car:'サントス → レアル・マドリード',
+ birth:'ブラジルの オザスコ 生《う》まれ',debut:'2017年《ねん》、16歳《さい》で サントス',link:'vinicius',linkText:'おなじ ブラジルから レアルに 来《き》た ヴィニシウス'},
+{id:'guler',name:'ギュレル',full:'アルダ・ギュレル',nat:'TUR',pos:'MF',num:15,club:'レアル・マドリード',
+ ep:'「トルコの メッシ」と よばれた。ユーロ 2024 の 初戦《しょせん》で ゴール',car:'フェネルバフチェ → レアル・マドリード',
+ birth:'トルコの アンカラ 生《う》まれ',debut:'2021年《ねん》、16歳《さい》で フェネルバフチェ',link:'yildiz',linkText:'トルコ代表《だいひょう》の 相棒《あいぼう》 ユルディズ'},
+{id:'trent',name:'アレクサンダー＝アーノルド',full:'トレント・アレクサンダー＝アーノルド',nat:'ENG',pos:'DF',num:12,club:'レアル・マドリード',
+ ep:'2019年《ねん》、あいてが 見《み》ていない すきに すばやく コーナーキックを けって ゴールを 生《う》んだ',car:'リヴァプールの ユースから 20年《ねん》 → レアル・マドリード',
+ birth:'イングランドの リヴァプール 生《う》まれ',debut:'2016年《ねん》、18歳《さい》で リヴァプール',link:'bellingham',linkText:'なかよしの ベリンガム'},
+{id:'cubarsi',name:'クバルシ',full:'パウ・クバルシ',nat:'ESP',pos:'DF',num:5,club:'バルセロナ',
+ ep:'17歳《さい》で パリ オリンピックの 金《きん》メダルを とった',car:'ジローナ ユース → ラ・マシア → バルセロナ',
+ birth:'スペインの エスタニョル 生《う》まれ',debut:'2024年《ねん》、16歳《さい》で バルセロナ',link:'yamal',linkText:'ラ・マシアで いっしょに 育《そだ》った ヤマル'},
+{id:'olmo',name:'ダニ・オルモ',full:'ダニ・オルモ',nat:'ESP',pos:'MF',num:20,club:'バルセロナ',
+ ep:'16歳《さい》で バルサの ユースを 出《で》て クロアチアへ。10年《ねん》後《ご》に もどってきた',car:'ラ・マシア → ディナモ・ザグレブ → ライプツィヒ → バルセロナ',
+ birth:'スペインの テラサ 生《う》まれ',debut:'2015年《ねん》、16歳《さい》で ディナモ・ザグレブ',link:'pedri',linkText:'バルサの まん中《なか》 ペドリ'},
+{id:'dejong',name:'デ・ヨング',full:'フレンキー・デ・ヨング',nat:'NED',pos:'MF',num:21,club:'バルセロナ',
+ ep:'アヤックスで、2019年《ねん》 チャンピオンズリーグ ベスト4',car:'ヴィレムⅡ → アヤックス → バルセロナ',
+ birth:'オランダの ホリンヘム 生《う》まれ',debut:'2015年《ねん》、17歳《さい》で ヴィレムⅡ',link:'pedri',linkText:'バルサの まん中《なか》で ならぶ ペドリ'},
+{id:'gavi',name:'ガビ',full:'ガビ',nat:'ESP',pos:'MF',num:6,club:'バルセロナ',
+ ep:'17歳《さい》で スペイン代表《だいひょう》に デビュー（当時《とうじ》の 最年少《さいねんしょう》）',car:'ベティス ユース → ラ・マシア → バルセロナ',
+ birth:'スペインの ロス・パラシオス 生《う》まれ',debut:'2021年《ねん》、17歳《さい》で バルセロナ',link:'pedri',linkText:'なかよしコンビの ペドリ'},
+{id:'rashford',name:'ラッシュフォード',full:'マーカス・ラッシュフォード',nat:'ENG',pos:'FW',num:9,club:'マンチェスター・ユナイテッド',
+ ep:'子《こ》どもたちの 給食《きゅうしょく》を まもる 活動《かつどう》で、国《くに》から 勲章《くんしょう》を もらった',car:'マンチェスター・ユナイテッドの ユース育《そだ》ち。デビュー戦《せん》で 2ゴール。2025-26 は バルセロナに レンタル',
+ birth:'マンチェスターの ワイゼンショー 生《う》まれ',debut:'2016年《ねん》、18歳《さい》で マンチェスター・ユナイテッド',link:'palmer',linkText:'おなじ 町《まち》 ワイゼンショー 出身《しゅっしん》の パーマー'},
+{id:'alvarez',name:'フリアン・アルバレス',full:'フリアン・アルバレス',nat:'ARG',pos:'FW',num:19,club:'アトレティコ・マドリード',
+ ep:'あだなは「クモ（ラ・アラーニャ）」。22歳《さい》で W杯《はい》と チャンピオンズリーグの 両方《りょうほう》で 優勝《ゆうしょう》',car:'リーベル・プレート → マンチェスター・シティ → アトレティコ・マドリード',
+ birth:'アルゼンチンの カルチン 生《う》まれ',debut:'2018年《ねん》、18歳《さい》で リーベル・プレート',link:'messi',linkText:'W杯《はい》で いっしょに 優勝《ゆうしょう》した メッシ'},
+{id:'nico',name:'ニコ・ウィリアムズ',full:'ニコ・ウィリアムズ',nat:'ESP',pos:'FW',num:10,club:'アスレティック・ビルバオ',
+ ep:'お兄《にい》さんの イニャキと おなじ チームで プレー。ユーロ 2024 決勝《けっしょう》で ゴール',car:'アスレティック・ビルバオ 一筋《ひとすじ》',
+ birth:'スペインの パンプローナ 生《う》まれ',debut:'2021年《ねん》、18歳《さい》で アスレティック',link:'yamal',linkText:'スペイン代表《だいひょう》の 反対《はんたい》サイド ヤマル'},
+/* ---- 追加：ブンデスリーガ ---- */
+{id:'olise',name:'オリーズ',full:'マイケル・オリーズ',nat:'FRA',pos:'FW',num:17,club:'バイエルン',
+ ep:'ロンドン 生《う》まれ。子《こ》どもの ころ アーセナル、チェルシー、マンチェスター・シティの ユースに いた',car:'レディング → クリスタル・パレス → バイエルン',
+ birth:'ロンドンの ハマースミス 生《う》まれ。代表《だいひょう》は フランス',debut:'2019年《ねん》、17歳《さい》で レディング',link:'kane',linkText:'バイエルンの 9番《ばん》 ケイン'},
+{id:'diaz',name:'ルイス・ディアス',full:'ルイス・ディアス',nat:'COL',pos:'FW',num:14,club:'バイエルン',
+ ep:'コロンビアの 先住民《せんじゅうみん》 ワユ族《ぞく》の 出身《しゅっしん》',car:'ジュニオール → ポルト → リヴァプール → バイエルン',
+ birth:'コロンビアの バランカス 生《う》まれ',debut:'2016年《ねん》、バランキージャFC',link:'salah',linkText:'リヴァプールで ならんだ サラー'},
+{id:'guirassy',name:'ギラシ',full:'セール・ギラシ',nat:'GUI',pos:'FW',num:9,club:'ドルトムント',
+ ep:'シュトゥットガルトで 1シーズン 28ゴール（2023-24）',car:'リール → ケルン → レンヌ → シュトゥットガルト → ドルトムント',
+ birth:'フランスの アルル 生《う》まれ。代表《だいひょう》は ギニア',debut:'2013年《ねん》、17歳《さい》で ラヴァル',link:'endo',linkText:'シュトゥットガルトで いっしょだった 遠藤《えんどう》'},
+{id:'doan',name:'堂安《どうあん》 律《りつ》',full:'堂安 律',nat:'JPN',pos:'MF',num:20,club:'フランクフルト',
+ ep:'2022年《ねん》 W杯《はい》で、ドイツと スペインから ゴール',car:'ガンバ大阪《おおさか》 → フローニンゲン → PSV → フライブルク → フランクフルト',
+ birth:'兵庫《ひょうご》の 尼崎《あまがさき》 生《う》まれ',debut:'2015年《ねん》、16歳《さい》で ガンバ大阪《おおさか》',link:'kubo',linkText:'日本代表《にほんだいひょう》の 久保《くぼ》'},
+/* ---- 追加：セリエA ---- */
+{id:'lautaro',name:'ラウタロ・マルティネス',full:'ラウタロ・マルティネス',nat:'ARG',pos:'FW',num:10,club:'インテル',
+ ep:'あだなは「エル・トロ（牛《うし》）」。2024年《ねん》 コパ・アメリカの 得点王《とくてんおう》',car:'ラシン → インテル',
+ birth:'アルゼンチンの バイア・ブランカ 生《う》まれ',debut:'2015年《ねん》、18歳《さい》で ラシン',link:'messi',linkText:'アルゼンチン代表《だいひょう》の キャプテン メッシ'},
+{id:'barella',name:'バレッラ',full:'ニコロ・バレッラ',nat:'ITA',pos:'MF',num:23,club:'インテル',
+ ep:'地中海《ちちゅうかい》の サルデーニャ島《とう》の 出身《しゅっしん》',car:'カリアリ → インテル。ユーロ 2020 優勝《ゆうしょう》',
+ birth:'サルデーニャ島《とう》の カリアリ 生《う》まれ',debut:'2015年《ねん》、18歳《さい》で カリアリ',link:'donnarumma',linkText:'イタリア代表《だいひょう》の 守護神《しゅごしん》 ドンナルンマ'},
+{id:'pulisic',name:'プリシッチ',full:'クリスチャン・プリシッチ',nat:'USA',pos:'FW',num:11,club:'ACミラン',
+ ep:'あだなは「キャプテン・アメリカ」',car:'ドルトムント → チェルシー → ACミラン',
+ birth:'アメリカの ペンシルベニア州《しゅう》 ハーシー 生《う》まれ',debut:'2016年《ねん》、17歳《さい》で ドルトムント',link:'modric',linkText:'ミランで いっしょの モドリッチ'},
+{id:'yildiz',name:'ユルディズ',full:'ケナン・ユルディズ',nat:'TUR',pos:'FW',num:10,club:'ユベントス',
+ ep:'ドイツで 生《う》まれ、バイエルンの ユースに 10年《ねん》 いた',car:'バイエルン ユース → ユベントス',
+ birth:'ドイツの レーゲンスブルク 生《う》まれ。代表《だいひょう》は トルコ',debut:'2023年《ねん》、18歳《さい》で ユベントス',link:'guler',linkText:'トルコ代表《だいひょう》の 相棒《あいぼう》 ギュレル'},
+{id:'mctominay',name:'マクトミネイ',full:'スコット・マクトミネイ',nat:'SCO',pos:'MF',num:8,club:'ナポリ',
+ ep:'イタリアに 行《い》った 最初《さいしょ》の 年《とし》に、リーグ MVP と 優勝《ゆうしょう》（2025）',car:'マンチェスター・ユナイテッド ユース → ナポリ',
+ birth:'イングランドの ランカスター 生《う》まれ。代表《だいひょう》は スコットランド',debut:'2017年《ねん》、20歳《さい》で マンチェスター・ユナイテッド',link:'debruyne',linkText:'ナポリで いっしょの デ・ブライネ'},
+/* ---- 追加：リーグ・アン ---- */
+{id:'kvara',name:'クヴァラツヘリア',full:'フヴィチャ・クヴァラツヘリア',nat:'GEO',pos:'FW',num:7,club:'パリ・サンジェルマン',
+ ep:'ナポリで、マラドーナに ちなんで「クヴァラドーナ」と よばれた',car:'ディナモ・トビリシ → ルビン・カザン → ナポリ → PSG',
+ birth:'ジョージアの トビリシ 生《う》まれ',debut:'2017年《ねん》、16歳《さい》で ディナモ・トビリシ',link:'dembele',linkText:'PSG の 前線《ぜんせん》で ならぶ デンベレ'},
+{id:'doue',name:'ドゥエ',full:'デジレ・ドゥエ',nat:'FRA',pos:'FW',num:14,club:'パリ・サンジェルマン',
+ ep:'19歳《さい》で、2025年《ねん》 チャンピオンズリーグ 決勝《けっしょう》 2ゴール 1アシスト',car:'レンヌ → PSG',
+ birth:'フランスの アンジェ 生《う》まれ',debut:'2022年《ねん》、17歳《さい》で レンヌ',link:'dembele',linkText:'おなじ レンヌ 育《そだ》ちの デンベレ'},
+{id:'neves',name:'ジョアン・ネヴェス',full:'ジョアン・ネヴェス',nat:'POR',pos:'MF',num:87,club:'パリ・サンジェルマン',
+ ep:'19歳《さい》で ベンフィカから PSG へ。つぎの 年《とし》に チャンピオンズリーグ 優勝《ゆうしょう》',car:'ベンフィカ → PSG',
+ birth:'ポルトガルの タヴィラ 生《う》まれ',debut:'2022年《ねん》、18歳《さい》で ベンフィカ',link:'vitinha',linkText:'PSG と ポルトガル代表《だいひょう》で ならぶ ヴィティーニャ'},
+{id:'mendes',name:'ヌーノ・メンデス',full:'ヌーノ・メンデス',nat:'POR',pos:'DF',num:25,club:'パリ・サンジェルマン',
+ ep:'18歳《さい》で スポルティングの リーグ 優勝《ゆうしょう》の レギュラーだった',car:'スポルティング → PSG',
+ birth:'ポルトガルの シントラ 生《う》まれ',debut:'2020年《ねん》、17歳《さい》で スポルティング',link:'hakimi',linkText:'PSG の 反対《はんたい》サイド ハキミ'},
+/* ---- 追加：むかしの スター（1990〜2000年代） ---- */
+{id:'r9',name:'ロナウド（ブラジル）',full:'ロナウド（ブラジル）',nat:'BRA',pos:'FW',num:9,club:'引退《いんたい》（2011）',era:'old',
+ ep:'2002年《ねん》 W杯《はい》 決勝《けっしょう》で 2ゴール。大会《たいかい》 8ゴールで 得点王《とくてんおう》',car:'クルゼイロ → PSV → バルセロナ → インテル → レアル・マドリード → ミラン',
+ birth:'ブラジルの リオデジャネイロ 生《う》まれ',debut:'1993年《ねん》、16歳《さい》で クルゼイロ',link:'ronaldinho',linkText:'2002年《ねん》に いっしょに 優勝《ゆうしょう》した ロナウジーニョ'},
+{id:'beckham',name:'ベッカム',full:'デイヴィッド・ベッカム',nat:'ENG',pos:'MF',num:7,club:'引退《いんたい》（2013）',era:'old',
+ ep:'ハーフラインから シュートを 決《き》めた（1996）',car:'マンチェスター・ユナイテッド → レアル・マドリード → LAギャラクシー → PSG',
+ birth:'ロンドンの レイトンストーン 生《う》まれ',debut:'1992年《ねん》、17歳《さい》で マンチェスター・ユナイテッド',link:'zidane',linkText:'レアルで いっしょだった ジダン'},
+{id:'kaka',name:'カカ',full:'カカ',nat:'BRA',pos:'MF',num:22,club:'引退《いんたい》（2017）',era:'old',
+ ep:'2007年《ねん》の バロンドール。メッシと ロナウドの 時代《じだい》の 前《まえ》、さいごの 受賞者《じゅしょうしゃ》',car:'サンパウロ → ミラン → レアル・マドリード → オーランド・シティ',
+ birth:'ブラジルの ガマ 生《う》まれ',debut:'2001年《ねん》、18歳《さい》で サンパウロ',link:'maldini',linkText:'ミランの キャプテンだった マルディーニ'},
+{id:'maldini',name:'マルディーニ',full:'パオロ・マルディーニ',nat:'ITA',pos:'DF',num:3,club:'引退《いんたい》（2009）',era:'old',
+ ep:'25年《ねん》 ずっと おなじ クラブ。背番号《せばんごう》は 永久欠番《えいきゅうけつばん》。お父《とう》さんも おなじ クラブの キャプテン',car:'ACミラン 一筋《ひとすじ》（1985〜2009）。チャンピオンズリーグ 5回《かい》 優勝《ゆうしょう》',
+ birth:'イタリアの ミラノ 生《う》まれ',debut:'1985年《ねん》、16歳《さい》で ACミラン',link:'pirlo',linkText:'ミランで いっしょだった ピルロ'},
+{id:'xavi',name:'シャビ',full:'シャビ',nat:'ESP',pos:'MF',num:6,club:'引退《いんたい》（2019）',era:'old',
+ ep:'パスの 名人《めいじん》。のちに 自分《じぶん》の クラブの 監督《かんとく》に なった',car:'バルセロナで 17年《ねん》 → アル・サッド。2010年《ねん》 W杯《はい》 優勝《ゆうしょう》',
+ birth:'スペインの テラサ 生《う》まれ',debut:'1998年《ねん》、18歳《さい》で バルセロナ',link:'iniesta',linkText:'バルサの 名《めい》コンビ イニエスタ'},
+{id:'pirlo',name:'ピルロ',full:'アンドレア・ピルロ',nat:'ITA',pos:'MF',num:21,club:'引退《いんたい》（2017）',era:'old',
+ ep:'2006年《ねん》 W杯《はい》 決勝《けっしょう》の マン・オブ・ザ・マッチ',car:'ブレシア → インテル → ミラン → ユベントス → ニューヨーク・シティ',
+ birth:'イタリアの フレーロ 生《う》まれ',debut:'1995年《ねん》、16歳《さい》で ブレシア',link:'buffon',linkText:'イタリア代表《だいひょう》と ユベントスで いっしょの ブッフォン'},
+{id:'totti',name:'トッティ',full:'フランチェスコ・トッティ',nat:'ITA',pos:'FW',num:10,club:'引退《いんたい》（2017）',era:'old',
+ ep:'生《う》まれた 町《まち》の クラブで 25年《ねん》。「ローマの 王子《おうじ》」と よばれた',car:'ローマ 一筋《ひとすじ》（1993〜2017）。2006年《ねん》 W杯《はい》 優勝《ゆうしょう》',
+ birth:'イタリアの ローマ 生《う》まれ',debut:'1993年《ねん》、16歳《さい》で ローマ',link:'nakata',linkText:'ローマで いっしょに 優勝《ゆうしょう》した 中田《なかた》'},
+{id:'raul',name:'ラウール',full:'ラウール・ゴンサレス',nat:'ESP',pos:'FW',num:7,club:'引退《いんたい》（2015）',era:'old',
+ ep:'17歳《さい》で デビューし、白《しろ》い ユニフォームの 7番《ばん》を 16年《ねん》 つけた',car:'レアル・マドリード → シャルケ → アル・サッド → ニューヨーク・コスモス',
+ birth:'スペインの マドリード 生《う》まれ',debut:'1994年《ねん》、17歳《さい》で レアル・マドリード',link:'figo',linkText:'レアルで いっしょだった フィーゴ'},
+{id:'figo',name:'フィーゴ',full:'ルイス・フィーゴ',nat:'POR',pos:'MF',num:10,club:'引退《いんたい》（2009）',era:'old',
+ ep:'バルセロナから ライバルの レアルに 移籍《いせき》して 大《おお》さわぎに なった（2000）',car:'スポルティング → バルセロナ → レアル・マドリード → インテル。2000年《ねん》 バロンドール',
+ birth:'ポルトガルの アルマダ 生《う》まれ',debut:'1990年《ねん》、17歳《さい》で スポルティング',link:'ronaldo',linkText:'ポルトガル代表《だいひょう》の 後輩《こうはい》 クリスティアーノ・ロナウド'},
+{id:'buffon',name:'ブッフォン',full:'ジャンルイジ・ブッフォン',nat:'ITA',pos:'GK',num:1,club:'引退《いんたい》（2023）',era:'old',
+ ep:'2006年《ねん》 W杯《はい》で 優勝《ゆうしょう》。大会《たいかい》で 2点《てん》しか 取《と》られなかった',car:'パルマ → ユベントス → PSG → ユベントス → パルマ。45歳《さい》まで プレー',
+ birth:'イタリアの カッラーラ 生《う》まれ',debut:'1995年《ねん》、17歳《さい》で パルマ',link:'pirlo',linkText:'イタリア代表《だいひょう》で いっしょの ピルロ'},
+{id:'rcarlos',name:'ロベルト・カルロス',full:'ロベルト・カルロス',nat:'BRA',pos:'DF',num:3,club:'引退《いんたい》（2015）',era:'old',
+ ep:'ものすごく 曲《ま》がる フリーキックで 世界《せかい》を おどろかせた（1997）',car:'パルメイラス → インテル → レアル・マドリードで 11年《ねん》 → フェネルバフチェ',
+ birth:'ブラジルの ガルサ 生《う》まれ',debut:'1991年《ねん》、ウニオン・サン・ジョアン',link:'r9',linkText:'ブラジル代表《だいひょう》と レアルで いっしょの ロナウド（ブラジル）'},
+{id:'gerrard',name:'ジェラード',full:'スティーヴン・ジェラード',nat:'ENG',pos:'MF',num:8,club:'引退《いんたい》（2016）',era:'old',
+ ep:'2005年《ねん》 チャンピオンズリーグ 決勝《けっしょう》、0対《たい》3 から 追《お》いついて 優勝《ゆうしょう》した ときの キャプテン',car:'リヴァプールで 17年《ねん》 → LAギャラクシー',
+ birth:'イングランドの ウィストン 生《う》まれ',debut:'1998年《ねん》、18歳《さい》で リヴァプール',link:'vandijk',linkText:'いまの リヴァプールの キャプテン ファン・ダイク'},
+{id:'rooney',name:'ルーニー',full:'ウェイン・ルーニー',nat:'ENG',pos:'FW',num:10,club:'引退《いんたい》（2021）',era:'old',
+ ep:'16歳《さい》で プレミアリーグ デビュー。5日後《いつかご》に スーパーゴール',car:'エバートン → マンチェスター・ユナイテッド（クラブ 最多《さいた》ゴール） → エバートン → DCユナイテッド → ダービー',
+ birth:'イングランドの リヴァプール 生《う》まれ',debut:'2002年《ねん》、16歳《さい》で エバートン',link:'ronaldo',linkText:'ユナイテッドで コンビだった クリスティアーノ・ロナウド'},
+{id:'nakata',name:'中田《なかた》 英寿《ひでとし》',full:'中田 英寿',nat:'JPN',pos:'MF',num:7,club:'引退《いんたい》（2006）',era:'old',
+ ep:'イタリアの デビュー戦《せん》で、ユベントス あいてに 2ゴール（1998）。29歳《さい》で 引退《いんたい》',car:'ベルマーレ平塚《ひらつか》 → ペルージャ → ローマ → パルマ → ボローニャ → フィオレンティーナ → ボルトン',
+ birth:'山梨《やまなし》の 甲府《こうふ》 生《う》まれ',debut:'1995年《ねん》、18歳《さい》で ベルマーレ平塚《ひらつか》',link:'totti',linkText:'ローマで いっしょだった トッティ'}
+];
+
+/* リーグ区分：所属クラブから 自動で 決まる。クラブを 直せば リーグも 変わる。 */
+const CLUB_LG={'マンチェスター・シティ':'PL','アーセナル':'PL','リヴァプール':'PL','チェルシー':'PL','マンチェスター・ユナイテッド':'PL','トッテナム':'PL','ブライトン':'PL','クリスタル・パレス':'PL',
+ 'レアル・マドリード':'LL','バルセロナ':'LL','アトレティコ・マドリード':'LL','アスレティック・ビルバオ':'LL','レアル・ソシエダ':'LL',
+ 'バイエルン':'BL','ドルトムント':'BL','フランクフルト':'BL',
+ 'インテル':'SA','ACミラン':'SA','ユベントス':'SA','ナポリ':'SA',
+ 'パリ・サンジェルマン':'L1','モナコ':'L1'};
+['iniesta','zidane','henry','ronaldinho'].forEach(id=>{P.find(p=>p.id===id).era='old';});
+P.forEach(p=>{p.lg=p.era==='old'?'OLD':(CLUB_LG[p.club]||'OT');});
+
+const LEVELS={
+ rookie:{name:'ルーキー',order:['nat','club','num','car','ep'],start:50,cost:8},
+ pro:{name:'プロ',order:['car','num','club','ep'],start:80,cost:20},
+ legend:{name:'レジェンド',order:['ep','car','num','nat','club'],start:100,cost:20},
+ old:{name:'むかしの スター',order:['ep','car','num','nat'],start:100,cost:25,old:true}
+};
+const HTYPE={ep:'エピソード',car:'クラブ歴《れき》',num:'背番号《せばんごう》',nat:'国《くに》',club:'いまの クラブ'};
+const PARENT_CODE='2026';
+
+/* ---------- 保存 ---------- */
+const K='sq_v1';
+let S={collected:[],logs:[],requests:[],days:[],points:0,name:''};
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
+function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function streak(){const set=new Set(S.days);let n=0;const d=new Date();for(;;){const k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(set.has(k)){n++;d.setDate(d.getDate()-1);}else break;}return n;}
+
+/* ---------- ふりがな ---------- */
+function fr(s){return String(s).replace(/([^\s《》、。（）「」・→]+)《([^》]+)》/g,'<ruby>$1<rt>$2</rt></ruby>');}
+function plain(s){return String(s).replace(/《[^》]+》/g,'');}
+function speak(s){try{const u=new SpeechSynthesisUtterance(plain(s));u.lang='ja-JP';u.rate=0.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1500);}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+const ICON={
+ back:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+ lock:'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+ speak:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
+ pin:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+ clock:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
+ link:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 10.5l7-3.5M8.5 13.5l7 3.5"/></svg>',
+ flame:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 1-3s0 3 2 3c0-4 2-6 2-10z"/></svg>',
+ user:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+ bulb:'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>'
+};
+function flag(code,w,h){return '<div class="flag" style="width:'+w+'px;height:'+h+'px;background:'+FLAG[code]+'"></div>';}
+function byId(id){return P.find(p=>p.id===id);}
+function hintText(p,t){return t==='ep'?p.ep:t==='car'?p.car:t==='num'?'ポジションは '+p.pos+'、背番号《せばんごう》は '+p.num:t==='nat'?'国《くに》は '+NAT[p.nat]:'いまの クラブは '+p.club;}
+
+/* ---------- 画面 ---------- */
+const app=document.getElementById('app');
+let view='home',game=null;
+function tabs(on){const t=[['home','ホーム'],['zukan','ずかん'],['parent','おや']];return '<nav class="tabs">'+t.map(([k,l])=>'<button class="tab'+(on===k?' on':'')+'" data-go="'+k+'">'+l+'</button>').join('')+'</nav>';}
+function render(){
+  let h='';
+  if(view==='home')h=homeView();else if(view==='quiz')h=quizView();else if(view==='answer')h=answerView();else if(view==='zukan')h=zukanView();else if(view==='parent')h=parentView();else if(view==='summary')h=summaryView();
+  app.innerHTML='<div class="screen">'+h+'</div>';
+  window.scrollTo(0,0);
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go],[data-act]');if(!b)return;
+  if(b.dataset.go){view=b.dataset.go;render();return;}
+  const a=b.dataset.act;
+  if(a==='start'){startGame(b.dataset.level);}
+  else if(a==='hint'){openHint();}
+  else if(a==='pick'){pick(b.dataset.id,b);}
+  else if(a==='speak'){speak(b.dataset.text);}
+  else if(a==='more'){moreTap(b);}
+  else if(a==='collect'){collect();}
+  else if(a==='next'){nextQ();}
+  else if(a==='speakall'){speak(b.dataset.text);}
+  else if(a==='req'){addReq();}
+  else if(a==='filter'){zf=b.dataset.f;render();}
+  else if(a==='pcard'){zsel=b.dataset.id;render();}
+  else if(a==='unlock'){unlock();}
+  else if(a==='lockp'){punlocked=false;render();}
+  else if(a==='reset1'){resetStep=1;render();}
+  else if(a==='reset2'){S={collected:[],logs:[],requests:[],days:[],points:0,name:S.name};save();resetStep=0;toast('記録を消しました');render();}
+  else if(a==='reset0'){resetStep=0;render();}
+  else if(a==='setname'){const v=document.getElementById('nm').value.trim();if(v){S.name=v;save();render();}}
+});
+
+function homeView(){
+  const col=S.collected.length,st=streak();
+  return '<div class="topbar"><div><div class="sub">こんにちは</div><div style="font-size:26px;font-weight:900">'+(S.name?esc(S.name):'きみ')+'</div></div>'+
+   '<div class="pill">'+ICON.flame+st+'<ruby>日<rt>にち</rt></ruby> れんぞく</div></div>'+
+   '<div class="card row"><div class="grow"><div class="sub">あつめた <ruby>選手<rt>せんしゅ</rt></ruby></div><div style="font-size:22px;font-weight:900"><span style="color:var(--accent)">'+col+'</span> / '+P.length+'<ruby>人<rt>にん</rt></ruby></div></div>'+
+   '<button class="smallbtn" data-go="zukan">ずかんを みる</button></div>'+
+   '<div class="card row"><div class="grow"><div class="sub">ポイント</div><div style="font-size:22px;font-weight:900;color:var(--gold)">'+S.points+' pt</div></div></div>'+
+   '<h2>どの レベルで あそぶ？</h2>'+
+   '<div class="col">'+
+   '<button class="level" data-act="start" data-level="rookie"><div class="n">1</div><div class="grow"><div class="t">ルーキー</div><div class="d">ヒント5つ・やさしい <ruby>順<rt>じゅん</rt></ruby>に ひらく</div></div><div class="sub">〜50pt</div></button>'+
+   '<button class="level" data-act="start" data-level="pro"><div class="n">2</div><div class="grow"><div class="t">プロ</div><div class="d">ヒント4つ・<ruby>国<rt>くに</rt></ruby>の ヒントは なし</div></div><div class="sub">〜80pt</div></button>'+
+   '<button class="level hot" data-act="start" data-level="legend"><div class="n">3</div><div class="grow"><div class="t">レジェンド</div><div class="d">むずかしい ヒントから スタート。ノーヒントで <ruby>当<rt>あ</rt></ruby>てたら 100pt</div></div><div style="font-weight:900">〜100pt</div></button>'+
+   '<button class="level" data-act="start" data-level="old"><div class="n">'+ICON.clock+'</div><div class="grow"><div class="t">むかしの スター</div><div class="d">1990〜2000<ruby>年代<rt>ねんだい</rt></ruby>の <ruby>名選手<rt>めいせんしゅ</rt></ruby>。パパに きいても いいよ</div></div><div class="sub">〜100pt</div></button>'+
+   '</div>'+
+   (S.name?'':'<div class="card col"><div class="sub">きみの なまえを おしえて</div><div class="row"><input type="text" id="nm" placeholder="なまえ" aria-label="なまえ"><button class="smallbtn" data-act="setname">OK</button></div></div>')+
+   '<div class="spacer"></div>'+tabs('home');
+}
+
+/* ---------- クイズ ---------- */
+let qPool=[];
+function startGame(level){
+  const L=LEVELS[level];
+  const pool=P.filter(p=>L.old?p.era==='old':p.era!=='old');
+  const seen={};S.logs.forEach(l=>{seen[l.pid]=(seen[l.pid]||0)+1;});
+  const ids=pool.map(p=>({id:p.id,k:(seen[p.id]||0)+Math.random()})).sort((a,b)=>a.k-b.k).map(x=>x.id);
+  game={level,L,q:0,total:3,ids:ids.slice(0,3),earned:0,results:[]};
+  setupQ();view='quiz';render();
+}
+function setupQ(){
+  const p=byId(game.ids[game.q]);
+  const others=P.filter(x=>x.id!==p.id&&(x.era==='old')===(p.era==='old')).sort((a,b)=>(a.pos===p.pos?0:1)-(b.pos===p.pos?0:1)+(Math.random()-.5)).slice(0,3);
+  game.cur={p,opened:0,points:game.L.start,choices:[p,...others].sort(()=>Math.random()-.5),done:false,correct:null,more:[]};
+}
+function quizView(){
+  const c=game.cur,L=game.L,p=c.p;
+  let hints='';
+  L.order.forEach((t,i)=>{
+    if(i<c.opened)hints+='<div class="hint"><div class="num">'+(i+1)+'</div><div>'+fr(hintText(p,t))+'</div></div>';
+    else if(i===c.opened&&!c.done)hints+='<button class="hintbtn" data-act="hint"><div class="num dim">'+(i+1)+'</div><div class="grow">'+(c.opened===0?'さいしょの ヒントを ひらく':'つぎの ヒントを ひらく')+'</div><div class="cost">−'+L.cost+'pt</div></button>';
+    else hints+='<div class="hint locked"><div class="num dim" style="color:var(--muted)">'+ICON.lock+'</div><div>ヒント'+(i+1)+'　'+fr(HTYPE[t])+'</div></div>';
+  });
+  const spoken=L.order.slice(0,c.opened).map(t=>hintText(p,t)).join('。');
+  return '<div class="topbar"><button class="iconbtn" data-go="home" aria-label="ホームに もどる">'+ICON.back+'</button><div style="font-size:14px;font-weight:700;color:var(--accent)">'+(L.old?L.name:L.name+'級')+'　'+(game.q+1)+'/'+game.total+'もん</div><div class="pill gold">'+c.points+'pt</div></div>'+
+   '<h1>この<ruby>選手<rt>せんしゅ</rt></ruby>は だれ？</h1><div class="sub">'+(game.level==='rookie'?'ヒントは やさしい 順《じゅん》。':'ヒントは むずかしい 順《じゅん》。')+'ひらくほど ポイントが へるよ</div>'.replace(/《([^》]+)》/g,'')+
+   '<div class="col">'+hints+'</div><div class="spacer"></div>'+
+   '<div class="choices">'+c.choices.map(x=>'<button class="choice" data-act="pick" data-id="'+x.id+'">'+plain(x.name)+'</button>').join('')+'</div>'+
+   '<div class="row" style="justify-content:center"><button class="tab" data-act="speakall" data-text="'+esc(spoken||'ヒントを ひらいてね')+'">'+ICON.speak+' よみあげ</button></div>';
+}
+function openHint(){const c=game.cur;if(c.opened>=game.L.order.length)return;c.opened++;c.points=Math.max(0,c.points-game.L.cost);render();}
+function pick(id,btn){
+  const c=game.cur;if(c.done)return;c.done=true;c.correct=(id===c.p.id);
+  document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(b.dataset.id===c.p.id)b.classList.add('ok');else if(b.dataset.id===id)b.classList.add('ng');});
+  const lastType=c.opened>0?game.L.order[c.opened-1]:'none';
+  if(c.correct){game.earned+=c.points;S.points+=c.points;}
+  S.logs.push({t:Date.now(),level:game.level,pid:c.p.id,opened:c.opened,lastType,correct:c.correct,pts:c.correct?c.points:0,more:[]});
+  const d=today();if(!S.days.includes(d))S.days.push(d);save();
+  setTimeout(()=>{view='answer';render();},700);
+}
+function answerView(){
+  const c=game.cur,p=c.p;
+  const have=S.collected.includes(p.id);
+  const mores=[['birth','どこで 生《う》まれた？',ICON.pin,p.birth],['debut','はじめて プロに なったのは？',ICON.clock,p.debut],['link','つながりの ある 選手《せんしゅ》',ICON.link,p.linkText]];
+  return '<div class="topbar" style="align-items:flex-end"><div><div class="result'+(c.correct?'':' ng')+'">'+(c.correct?'せいかい！':'おしい！')+'</div><div class="sub" style="margin-top:4px">'+(c.correct?(c.opened===0?'ノーヒントで ':'ヒント'+c.opened+'つで ')+'<ruby>当<rt>あ</rt></ruby>てた':'こたえは…')+'</div></div>'+(c.correct?'<div class="pill gold" style="height:44px;font-size:20px">+'+c.points+'pt</div>':'')+'</div>'+
+   '<div class="card row" style="padding:18px">'+flag(p.nat,64,84)+'<div class="grow col" style="gap:4px"><div style="font-size:22px;font-weight:900;line-height:1.2">'+fr(p.full)+'</div><div class="sub">'+fr(NAT[p.nat])+'　/　'+p.pos+'　/　<ruby>背番号<rt>せばんごう</rt></ruby> '+p.num+'</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px"><span class="tag">'+fr(p.club)+'</span></div></div></div>'+
+   '<h2>もっと <ruby>知<rt>し</rt></ruby>る　<span style="font-weight:400">タップで ひらく</span></h2>'+
+   '<div class="col">'+mores.map(([k,q,ic,a])=>'<button class="more" data-act="more" data-k="'+k+'" data-text="'+esc(plain(a))+'"><div class="ic">'+ic+'</div><div class="grow"><div class="q">'+fr(q)+'</div><div class="a'+(c.more.includes(k)?'':' hidden-a')+'">'+(c.more.includes(k)?fr(a):'タップして みる')+'</div></div></button>').join('')+'</div>'+
+   '<div class="spacer"></div><div class="col">'+
+   (have?'<div class="big quiet">ずかんに はいっている</div>':'<button class="big ghost" data-act="collect">ずかんに ためる</button>')+
+   '<button class="big" data-act="next">'+(game.q+1<game.total?'つぎの もんだい':'けっかを みる')+'</button></div>';
+}
+function moreTap(b){const c=game.cur,k=b.dataset.k;if(!c.more.includes(k)){c.more.push(k);const lg=S.logs[S.logs.length-1];if(lg&&lg.pid===c.p.id)lg.more.push(k);save();render();}else speak(b.dataset.text);}
+function collect(){const p=game.cur.p;if(!S.collected.includes(p.id)){S.collected.push(p.id);save();toast('ずかんに ふえた！');render();}}
+function nextQ(){game.results.push(game.cur.correct);if(game.q+1<game.total){game.q++;setupQ();view='quiz';}else view='summary';render();}
+function summaryView(){
+  const ok=game.results.filter(Boolean).length;
+  return '<div class="topbar"><div class="result" style="font-size:32px">'+ok+'/'+game.total+' せいかい</div><div class="pill gold" style="height:44px;font-size:18px">+'+game.earned+'pt</div></div>'+
+   '<div class="card col"><div class="sub">きょうは ここまで。また あしたも あそぼう</div><div style="font-size:15px">ぜんぶで <b style="color:var(--gold)">'+S.points+'pt</b>　ずかんは <b style="color:var(--accent)">'+S.collected.length+'人《にん》</b>'.replace(/《[^》]+》/g,'')+'</div></div>'+
+   '<div class="card col"><div class="sub">アプリに いれてほしい <ruby>選手<rt>せんしゅ</rt></ruby>が いたら かいてね</div><div class="row"><input type="text" id="req" placeholder="せんしゅの なまえ" aria-label="追加したい選手"><button class="smallbtn" data-act="req">おくる</button></div></div>'+
+   '<div class="spacer"></div><div class="col"><button class="big ghost" data-act="start" data-level="'+game.level+'">もう 1<ruby>試合<rt>しあい</rt></ruby></button><button class="big" data-go="home">ホームへ</button></div>';
+}
+function addReq(){const i=document.getElementById('req');const v=(i.value||'').trim();if(!v)return;S.requests.push({t:Date.now(),name:v});save();i.value='';toast('おくったよ');}
+
+/* ---------- ずかん ---------- */
+let zf='all',zsel=null;
+function zukanView(){
+  let list=P;
+  if(zf==='fw')list=P.filter(p=>p.pos==='FW');else if(zf==='mf')list=P.filter(p=>p.pos==='MF');else if(zf==='dfgk')list=P.filter(p=>p.pos==='DF'||p.pos==='GK');else if(zf==='jpn')list=P.filter(p=>p.nat==='JPN');else if(['PL','LL','BL','SA','L1','OT','OLD'].includes(zf))list=P.filter(p=>p.lg===zf);
+  const sel=zsel?byId(zsel):null;
+  return '<div class="topbar" style="align-items:flex-end"><div><div style="font-size:26px;font-weight:900">ぼくの ずかん</div><div class="sub"><span style="color:var(--accent);font-weight:900;font-size:18px">'+S.collected.length+'</span> / '+P.length+'<ruby>人<rt>にん</rt></ruby> あつめた</div></div></div>'+
+   '<div class="sub">この グループ：'+list.filter(p=>S.collected.includes(p.id)).length+' / '+list.length+'<ruby>人<rt>にん</rt></ruby></div>'+
+   '<div class="chips">'+[['all','ぜんぶ'],['PL','プレミア'],['LL','リーガ'],['BL','ブンデス'],['SA','セリエA'],['L1','リーグ・アン'],['OT','そのほか'],['OLD','むかし'],['jpn','日本《にほん》'],['fw','FW'],['mf','MF'],['dfgk','DF・GK']].map(([k,l])=>'<button class="chip'+(zf===k?' on':'')+'" data-act="filter" data-f="'+k+'">'+fr(l)+'</button>').join('')+'</div>'+
+   (sel&&S.collected.includes(sel.id)?'<div class="card col"><div class="row" style="justify-content:space-between"><div style="font-size:16px;font-weight:900">'+fr(sel.full)+'</div><button class="tab" data-act="speak" data-text="'+esc(plain(sel.full)+'。'+plain(sel.car))+'">'+ICON.speak+'</button></div><div class="sub">'+fr(NAT[sel.nat])+'・'+sel.pos+'・'+sel.num+'・'+fr(sel.club)+'</div><div style="font-size:14px">'+fr(sel.car)+'</div><div style="font-size:13px;color:var(--muted)">'+fr(sel.ep)+'</div></div>':'')+
+   '<div class="grid3">'+list.map(p=>S.collected.includes(p.id)?'<button class="pcard" data-act="pcard" data-id="'+p.id+'">'+flag(p.nat,'100%',28).replace('width:100%px','width:100%')+'<div class="nm">'+fr(p.name)+'</div><div class="ps">'+p.pos+'・'+p.num+'</div></button>':'<div class="pcard lock">'+ICON.user+'<div style="font-size:11px">？？？</div></div>').join('')+'</div>'+
+   '<div class="spacer"></div>'+tabs('zukan');
+}
+
+/* ---------- 親の画面 ---------- */
+let punlocked=false,resetStep=0;
+function unlock(){const v=document.getElementById('pc').value;if(v===PARENT_CODE){punlocked=true;render();}else toast('ちがいます');}
+function parentView(){
+  if(!punlocked)return '<div class="topbar"><button class="iconbtn" data-go="home" aria-label="もどる">'+ICON.back+'</button><div class="sub">おやの 画面</div><div style="width:44px"></div></div><div class="card col"><div style="font-weight:900">パスコード</div><input type="password" id="pc" inputmode="numeric" aria-label="パスコード"><button class="big" data-act="unlock">ひらく</button></div><div class="spacer"></div>'+tabs('parent');
+  const L=S.logs,n=L.length,ok=L.filter(l=>l.correct).length;
+  const avg=n?(L.reduce((a,l)=>a+l.opened,0)/n).toFixed(1):'0';
+  const okL=L.filter(l=>l.correct);
+  const types=['ep','car','num','nat','club','none'];const tn={ep:'エピソード',car:'クラブ歴',num:'背番号',nat:'国',club:'いまのクラブ',none:'ノーヒント'};
+  const cnt={};types.forEach(t=>cnt[t]=okL.filter(l=>l.lastType===t).length);
+  const bars=types.map(t=>{const pc=okL.length?Math.round(cnt[t]*100/okL.length):0;return '<div class="bar"><div class="l">'+tn[t]+'</div><div class="tr"><div class="fl" style="width:'+pc+'%"></div></div><div class="pc">'+pc+'%</div></div>';}).join('');
+  const mc={birth:0,debut:0,link:0};L.forEach(l=>(l.more||[]).forEach(k=>mc[k]++));
+  const mn={birth:'出身地',debut:'はじめてのプロ',link:'つながり選手'};
+  const mtop=Object.keys(mc).sort((a,b)=>mc[b]-mc[a]);
+  const lv={rookie:0,pro:0,legend:0,old:0};L.forEach(l=>{lv[l.level]=(lv[l.level]||0)+1;});
+  let sug='まだ記録が少ない。1〜2週間遊んでから判断。';
+  if(okL.length>=8){
+    const ep=cnt.ep+cnt.car,nat=cnt.nat,link=mc.link,deb=mc.debut;
+    if(lv.old*5>=n*2)sug='2本目候補：タイムライン探検。「むかしのスター」を全体の4割以上遊んでおり、歴史への関心が強い。';
+    else if(mc.link>=mc.debut&&mc.link>=mc.birth&&link>=4)sug='2本目候補：つながりマップ（系譜型）。「つながり選手」を最も多く開いている。';
+    else if(ep>nat&&(deb>=mc.birth))sug='2本目候補：タイムライン探検。エピソードで当て、「はじめてのプロ」に関心が出ている。';
+    else if(nat>=ep)sug='2本目候補：世界地図型。国のヒントで当てる割合が高い。';
+    else sug='2本目候補：自作図鑑の拡張。追加リクエストと「出身地」への関心が中心。';
+  }
+  return '<div class="topbar"><button class="iconbtn" data-go="home" aria-label="もどる">'+ICON.back+'</button><div class="sub">おやの 画面</div><button class="iconbtn" data-act="lockp" aria-label="ロックする">'+ICON.lock+'</button></div>'+
+   '<div class="paper">'+
+   '<div><div class="sub" style="font-weight:700;letter-spacing:.08em">観察ノート</div><div style="font-size:22px;font-weight:900">これまでのようす</div></div>'+
+   '<div class="grid3"><div class="stat"><div class="l">遊んだ回数</div><div class="v">'+n+'<small>問</small></div></div><div class="stat"><div class="l">平均ヒント数</div><div class="v">'+avg+'<small>個</small></div></div><div class="stat"><div class="l">正答率</div><div class="v">'+(n?Math.round(ok*100/n):0)+'<small>%</small></div></div></div>'+
+   '<div class="pcardw"><div class="t">どのヒントで当てているか（正解時の最後に開いたヒント）</div>'+bars+'</div>'+
+   '<div class="pcardw"><div class="t">「もっと知る」で開いた項目</div><div class="row" style="flex-wrap:wrap;gap:8px">'+mtop.map((k,i)=>'<span class="ptag'+(i===0&&mc[k]>0?' hot':'')+'">'+mn[k]+'　'+mc[k]+'回</span>').join('')+'</div></div>'+
+   '<div class="pcardw"><div class="t">レベル別の回数</div><div class="row" style="flex-wrap:wrap;gap:8px"><span class="ptag">ルーキー '+lv.rookie+'</span><span class="ptag">プロ '+lv.pro+'</span><span class="ptag">レジェンド '+lv.legend+'</span><span class="ptag">むかしのスター '+lv.old+'</span></div></div>'+
+   '<div class="pcardw"><div class="t">追加リクエストされた選手</div><div class="row" style="flex-wrap:wrap;gap:8px">'+(S.requests.length?S.requests.map(r=>'<span class="ptag req">'+esc(r.name)+'</span>').join(''):'<span class="sub">まだなし</span>')+'</div></div>'+
+   '<div class="note">'+ICON.bulb+'<div>'+sug+'</div></div>'+
+   '<div class="pcardw"><div class="t">収録選手 '+P.length+'人の内訳</div><div class="row" style="flex-wrap:wrap;gap:8px">'+Object.entries({PL:'プレミア',LL:'リーガ',BL:'ブンデス',SA:'セリエA',L1:'リーグ・アン',OT:'そのほか',OLD:'むかしのスター'}).map(([k,l])=>'<span class="ptag">'+l+' '+P.filter(p=>p.lg===k).length+'</span>').join('')+'</div>'+
+   '<div class="sub">選定基準：①クラブ軸＝5大リーグの上位クラブで主力の選手。②実績軸＝バロンドール上位、得点王・MVP、W杯やユーロで活躍した選手。③日本人選手。④「むかしのスター」は1990〜2000年代の名選手で、別レベルで出題。配分はプレミアとリーガを厚めにしている。「そのほか」は以前から収録していて5大リーグの外に移った選手。</div></div>'+
+   '<div class="sub">所属クラブと背番号は 2026年11月22日に確認。次の見直しは冬の移籍（1月）のあと。変更は HTML 内の選手データ（P 配列）の該当行を直す。</div>'+
+   (resetStep===0?'<button class="smallbtn" data-act="reset1">記録をリセット</button>':'<div class="row"><span class="sub">本当に消しますか？</span><button class="smallbtn" data-act="reset2" style="background:#FFB347">消す</button><button class="smallbtn" data-act="reset0">やめる</button></div>')+
+   '</div><div class="spacer"></div>'+tabs('parent');
+}
+
+render();
+</script>
+</body>
+</html>
