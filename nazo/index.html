@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>サッカー なぞとき</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F2A1F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="なぞとき">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap">
+<style>
+html{-webkit-tap-highlight-color:transparent}
+:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+img{max-width:100%}[hidden]{display:none!important}
+body{overscroll-behavior-y:none}
+/* 1画面アプリ・縦持ち。夜のスタジアムのピッチを下地に、ライム1色を効かせる（シリーズ共通）。 */
+:root{
+  --bg:#0F2A1F; --card:#163C2D; --card2:#12332A; --line:#2E5A48;
+  --fg:#F3F7EE; --muted:#B9D1C3; --accent:#C8F43B; --accent-ink:#0F2A1F;
+  --gold:#FFB347; --gold-ink:#1A1400; --paper:#F3F7EE; --paper-ink:#0F2A1F; --paper-muted:#4F6B5C; --paper-card:#FFFFFF;
+  --font:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Yu Gothic',sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+rt{font-size:10px;font-weight:400;color:var(--muted)}
+.paper rt,.choice rt{color:var(--paper-muted)}
+#app{min-height:100%;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 16px;max-width:480px;margin:0 auto}
+.screen{display:flex;flex-direction:column;gap:14px;flex-grow:1}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.iconbtn{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:var(--fg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pill{height:36px;padding:0 14px;border-radius:18px;background:var(--card);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill.gold{background:var(--gold);color:var(--gold-ink);font-weight:900}
+h1{font-size:26px;font-weight:900;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:15px;font-weight:700;color:var(--muted);margin:0}
+.sub{font-size:13px;color:var(--muted)}
+.card{padding:14px 16px;border-radius:16px;background:var(--card)}
+.row{display:flex;align-items:center;gap:12px}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.col{display:flex;flex-direction:column;gap:10px}
+.grow{flex-grow:1;min-width:0}
+.spacer{flex-grow:1}
+.big{min-height:56px;border-radius:18px;border:0;background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:8px 12px}
+.big.ghost{background:transparent;border:2px solid var(--accent);color:var(--accent)}
+.big.quiet{background:var(--card);color:var(--fg);font-weight:700}
+.tabs{display:flex;justify-content:space-around;gap:8px;padding-top:6px;border-top:1px solid var(--line)}
+.tab{background:none;border:0;color:var(--muted);font-size:12px;font-weight:700;height:44px;padding:0 8px}
+.tab.on{color:var(--accent)}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card2);color:var(--fg);font-size:16px;font-family:inherit;padding:8px 14px}
+label{font-size:13px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.smallbtn{min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--accent);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{font-size:13px;font-weight:700;min-height:36px;padding:6px 12px;border-radius:14px;background:var(--card);color:var(--fg);border:0;white-space:nowrap}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+.tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--line);color:var(--fg);white-space:nowrap}
+.flag{border-radius:6px;flex-shrink:0;border:1px solid rgba(255,255,255,.15);display:inline-block;vertical-align:middle}
+.choice{min-height:56px;border-radius:16px;border:0;background:var(--paper);color:var(--paper-ink);font-size:15px;font-weight:900;padding:10px 12px;width:100%;text-align:left;line-height:1.4}
+.choice.ok{background:var(--accent)}.choice.ng{background:#5E8C75;color:var(--fg)}
+.choice:disabled{cursor:default}
+.result{font-size:36px;font-weight:900;color:var(--accent);line-height:1.1}
+.result.ng{color:var(--gold)}
+.paper{background:var(--paper);color:var(--paper-ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.paper .sub{color:var(--paper-muted)}
+.stat{padding:12px;border-radius:14px;background:var(--paper-card);display:flex;flex-direction:column;gap:2px}
+.stat .l{font-size:12px;color:var(--paper-muted)}.stat .v{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ptag{font-size:13px;font-weight:700;padding:6px 12px;border-radius:14px;background:#DCE8DF;color:var(--paper-ink)}
+.note{padding:14px;border-radius:16px;background:var(--paper-ink);color:var(--paper);font-size:13px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font-weight:900;padding:12px 20px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:20;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.big,.choice,.chip{transition:transform .08s}.big:active,.choice:active{transform:scale(.97)}}
+.qcard{display:flex;gap:14px;align-items:flex-start;padding:18px 16px;border-radius:18px;background:var(--accent);color:var(--accent-ink)}
+.qcard rt{color:#2E5A48}
+.qm{width:44px;height:44px;border-radius:22px;background:var(--accent-ink);color:var(--accent);font-weight:900;font-size:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qt{font-size:19px;font-weight:900;line-height:1.5}
+.ans{font-size:16px;line-height:2}
+.nx{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--card);border:0;color:var(--fg);text-align:left;width:100%;font-size:15px;font-weight:700;line-height:1.5}
+.nx .sub{white-space:nowrap;flex-shrink:0}
+.nx.lock{opacity:.5;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ---------- シリーズ共通の 小道具 ---------- */
+function fr(s){return String(s).replace(/([^\s《》、。（）「」・→：／]+)《([^》]+)》/g,'<ruby>$1<rt>$2</rt></ruby>');}
+function plain(s){return String(s).replace(/《[^》]+》/g,'');}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1600);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function store(K,def){let S=def;try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+  return {S,save(){try{localStorage.setItem(K,JSON.stringify(this.S));}catch(e){}}};}
+function speak(s){try{const u=new SpeechSynthesisUtterance(plain(s));u.lang='ja-JP';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+const ICON={
+ back:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+ lock:'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+ speak:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>'
+};
+const PARENT_CODE='2026';
+let punlocked=false;
+/* おやの 画面の わく。body は ひらいた あとの 中身（HTML） */
+function parentShell(body,tabsHtml){
+  if(!punlocked)return '<div class="topbar"><div><div class="sub">おやの 画面</div><h1>パスコード</h1></div></div><div class="card col"><label for="pc">パスコード<input type="password" id="pc" inputmode="numeric"></label><button class="big" data-act="punlock">ひらく</button></div><div class="spacer"></div>'+tabsHtml;
+  return '<div class="topbar"><div class="sub">おやの 画面</div><button class="iconbtn" data-act="plock" aria-label="ロックする">'+ICON.lock+'</button></div><div class="paper">'+body+'</div><div class="spacer"></div>'+tabsHtml;
+}
+function parentClick(a){
+  if(a==='punlock'){const v=document.getElementById('pc');if(v&&v.value===PARENT_CODE){punlocked=true;return true;}toast('ちがいます');return false;}
+  if(a==='plock'){punlocked=false;return true;}
+  return false;
+}
+function tabsBar(items,on){return '<nav class="tabs">'+items.map(([k,l])=>'<button class="tab'+(on===k?' on':'')+'" data-go="'+k+'">'+l+'</button>').join('')+'</nav>';}
+
+/* =========================================================
+   サッカー なぞとき（まいにち 1もん）
+   なぞを 足す ときは NZ に 1つ 足す。
+   q=といかけ / o=3つの よそう / c=せいかいの 番号（0から） / a=こたえ / n=つぎに つながる なぞの id
+   ========================================================= */
+const NZ=[
+{id:'offside',q:'なぜ「オフサイド」と いう ルールが あるの？',o:['ゴールの 前《まえ》で まちぶせ するのを ふせぐ ため','キーパーを まもる ため','試合《しあい》を みじかく する ため'],c:0,
+ a:'この ルールが ないと、こうげきの 選手《せんしゅ》が あいての ゴールの 前で ずっと まって いられる。それでは パスを つないで せめる おもしろさが なくなる。だから 1863年《ねん》に サッカーの ルールが できた ころから、形《かたち》を かえながら ずっと つづいて いる。',n:['backpass','var']},
+{id:'cards',q:'イエローカードと レッドカードは、なにを ヒントに して 生《う》まれた？',o:['信号機《しんごうき》の 黄色《きいろ》と 赤《あか》','トランプの カード','国旗《こっき》の 色《いろ》'],c:0,
+ a:'イングランドの しんぱん ケン・アストンさんが、車《くるま》で 信号まちを して いる ときに 思《おも》いついた。ことばが 通《つう》じない 国《くに》どうしの 試合《しあい》でも、色なら すぐ わかる。1970年《ねん》の W杯《はい》から つかわれて いる。',n:['var','ball']},
+{id:'pk',q:'PK は ゴールから 何《なん》メートルの ところから ける？',o:['およそ 11メートル','およそ 9メートル','およそ 16メートル'],c:0,
+ a:'サッカーの ルールは イングランドで できたので、長《なが》さを「ヤード」で はかって いた。12ヤードが およそ 11メートル。PK の ルールが できたのは 1891年《ねん》。',n:['soccer','gk']},
+{id:'soccer',q:'「サッカー」と いう ことばは、どこから 来《き》た？',o:['「アソシエーション」を ちぢめた','くつした（ソックス）から','はじめた 人《ひと》の 名前《なまえ》'],c:0,
+ a:'むかしの イングランドでは、ラグビーと くべつ する ために「アソシエーション・フットボール」と よんで いた。学生《がくせい》たちが それを ちぢめて「サッカー」と よぶように なった。いまの イングランドでは「フットボール」と いう ほうが ふつう。',n:['hattrick','facup']},
+{id:'brazil',q:'ブラジル代表《だいひょう》は なぜ 黄色《きいろ》い ユニフォーム？',o:['じぶんの 国《くに》で 負《ま》けた あと、国旗《こっき》の 色《いろ》で 作《つく》りなおした','太陽《たいよう》の 国だから','コーヒーの 花《はな》の 色だから'],c:0,
+ a:'ブラジルは むかし 白《しろ》い ユニフォーム だった。1950年《ねん》、じぶんの 国で ひらいた W杯《はい》で 負けて しまい、えんぎが わるいと 言《い》われた。そこで 新《あたら》しい デザインを みんなから あつめ、国旗の 色（黄・みどり・青《あお》）を つかった いまの 形《かたち》に なった。',n:['italy','four']},
+{id:'italy',q:'イタリアの 国旗《こっき》に 青《あお》は ない。なのに 代表《だいひょう》は なぜ 青い？',o:['むかしの 王《おう》さまの 家《いえ》の 色《いろ》だから','まわりの 海《うみ》の 色だから','空《そら》の 色だから'],c:0,
+ a:'イタリアが ひとつの 国《くに》に なった とき、王さまは「サヴォイア家《け》」と いう 家の 人《ひと》だった。その 家の 色が 青。だから 代表チームは「アズーリ（青）」と よばれる。',n:['holland','germany']},
+{id:'holland',q:'オランダ代表《だいひょう》は なぜ オレンジ色《いろ》？',o:['王《おう》さまの 家《いえ》の 名前《なまえ》が「オレンジ」だから','オレンジが たくさん とれるから','チューリップの 色だから'],c:0,
+ a:'オランダの 王さまの 家は「オラニエ家《け》」。オラニエは オランダ語《ご》で オレンジの こと。国旗《こっき》は 赤《あか》・白《しろ》・青《あお》だけど、国《くに》の 色は オレンジ。',n:['germany','brazil']},
+{id:'germany',q:'ドイツの 国旗《こっき》は 黒《くろ》・赤《あか》・金《きん》。なのに 代表《だいひょう》は なぜ 白《しろ》？',o:['むかし あった 国《くに》の はたの 色《いろ》だから','雪《ゆき》が 多《おお》い 国だから','白が いちばん 安《やす》かったから'],c:0,
+ a:'いまの ドイツが できる 前《まえ》、「プロイセン」と いう 国が あった。その はたが 白と 黒。代表の 白い シャツと 黒い パンツは そこから 来《き》て いる。',n:['italy','juve']},
+{id:'ball',q:'サッカーボールが 白《しろ》と 黒《くろ》の もように なったのは なぜ？',o:['白黒《しろくろ》テレビで 見《み》やすく する ため','よごれを めだたなく する ため','牛《うし》の 皮《かわ》の 色《いろ》だから'],c:0,
+ a:'1970年《ねん》の W杯《はい》で つかわれた ボール「テルスター」が はじまり。その ころの テレビは 白黒が 多《おお》く、茶色《ちゃいろ》の ボールは 見えにくかった。白と 黒に したら、画面《がめん》でも よく 見えるように なった。',n:['cards','juve']},
+{id:'hattrick',q:'1試合《しあい》で 3ゴールを「ハットトリック」と いうのは なぜ？',o:['べつの スポーツで、ぼうしを プレゼント したから','手品《てじな》で ぼうしから ハトを 出《だ》すから','3つの ぼうしを かぶる 選手《せんしゅ》が いたから'],c:0,
+ a:'もとは クリケットと いう スポーツの ことば。3球《きゅう》 つづけて アウトを とった 選手に、ごほうびで ぼうし（ハット）を おくった。それが サッカーにも ひろがった。',n:['soccer','ten']},
+{id:'backpass',q:'キーパーは なぜ、味方《みかた》が 足《あし》で もどした パスを 手《て》で とれない？',o:['時間《じかん》かせぎを ふせぐ ため','キーパーが つかれるから','手が いたく なるから'],c:0,
+ a:'むかしは とれた。でも 勝《か》って いる チームが キーパーに もどして 時間を つぶす ことが ふえ、1990年《ねん》の W杯《はい》は ゴールが 少《すく》なくて つまらないと 言《い》われた。そこで 1992年に いまの ルールが できた。おかげで キーパーは 足も うまく ないと いけなく なった。',n:['three','gk']},
+{id:'three',q:'勝《か》つと 3点《てん》 もらえる。むかしは 2点だった。なぜ ふやした？',o:['せめる サッカーを ふやす ため','計算《けいさん》しやすいから','3が ラッキーな 数《かず》だから'],c:0,
+ a:'勝ちが 2点、引《ひ》き分《わ》けが 1点だと、引き分けを ねらって まもる チームが 多《おお》く なる。勝ちを 3点に すると、勝ちに いく ほうが とくに なる。イングランドでは 1981年《ねん》から、W杯《はい》では 1994年から 3点に なった。',n:['backpass','down']},
+{id:'down',q:'ヨーロッパの リーグでは、下《した》の ほうの チームが 下の リーグに 落《お》ちる。なぜ？',o:['さいごまで しんけんな 試合《しあい》に する ため','チームの 数《かず》を へらす ため','お金《かね》を あつめる ため'],c:0,
+ a:'落ちる チームが あると、下の リーグから 上《あ》がって くる チームも ある。小《ちい》さな クラブにも いちばん 上を めざす チャンスが あり、下の チームも さいごまで ひっしに たたかう。アメリカの MLS のように、落ちる しくみが ない リーグも ある。',n:['three','facup']},
+{id:'facup',q:'イングランドには、リーグの ほかに「FAカップ」が ある。どんな 大会《たいかい》？',o:['世界《せかい》で いちばん 古《ふる》く、小《ちい》さな クラブも 出《で》られる','リーグで 負《ま》けた チームだけの 大会','雨《あめ》で 中止《ちゅうし》に なった ときの かわり'],c:0,
+ a:'FAカップは 1871年《ねん》に はじまった、世界で いちばん 古い サッカーの 大会。プロも アマチュアも 出られる。負けたら おわりなので、小さな クラブが 大《おお》きな クラブを たおす ことも ある。',n:['down','gunners']},
+{id:'clasico',q:'レアル・マドリードと バルセロナの 試合《しあい》は「エル・クラシコ」。どんな いみ？',o:['「でんとうの 一戦《いっせん》」と いう いみ','むかしの 選手《せんしゅ》の 名前《なまえ》','スタジアムの 名前'],c:0,
+ a:'スペイン語《ご》で「クラシコ」は「でんとうの」と いう いみ。マドリードと バルセロナは スペインの 2つの 大《おお》きな 町《まち》で、100年《ねん》 いじょう ライバル。フィーゴのように、片方《かたほう》から もう 片方に うつると 大さわぎに なる。',n:['gunners','holland']},
+{id:'gunners',q:'アーセナルの あだなは「ガナーズ（大砲《たいほう》を うつ 人《ひと》）」。なぜ？',o:['大砲を つくる 工場《こうじょう》の 人たちが つくった クラブだから','シュートが 強《つよ》いから','むかしの 監督《かんとく》の あだな'],c:0,
+ a:'1886年《ねん》、ロンドンの「ロイヤル・アーセナル」と いう ぶきの 工場で はたらく 人たちが つくった。だから クラブの マークにも 大砲が えがかれて いる。',n:['juve','clasico']},
+{id:'juve',q:'ユベントスの 白《しろ》と 黒《くろ》の しまもようは、どこから 来《き》た？',o:['イングランドの クラブから ゆずって もらった','シマウマが 町《まち》の シンボルだから','白黒《しろくろ》テレビに 合《あ》わせた'],c:0,
+ a:'はじめは ピンクの シャツだった。あらうと 色《いろ》が うすく なるので、1903年《ねん》、イングランドの ノッツ・カウンティと いう クラブから 白黒の シャツを おくって もらった。それから ずっと 白黒。',n:['gunners','ball']},
+{id:'var',q:'ビデオで たしかめる しんぱん「VAR」。W杯《はい》で はじめて つかわれたのは？',o:['2018年《ねん》の ロシア大会《たいかい》','2010年の 南《みなみ》アフリカ大会','2022年の カタール大会'],c:0,
+ a:'2018年の ロシア大会から。ゴール、PK、レッドカードなど、試合《しあい》を 大《おお》きく かえる 場面《ばめん》を ビデオで たしかめる。人《ひと》の 目《め》だけでは 見《み》えなかった ことが わかるように なった。',n:['cards','offside']},
+{id:'ten',q:'10番《ばん》が「エースの 番号《ばんごう》」と いわれるのは なぜ？',o:['ペレなどの 名選手《めいせんしゅ》が つけて いたから','10点《てん》 まんてん だから','10人目《にんめ》に 入《はい》った 選手だから'],c:0,
+ a:'むかしは ポジションで 番号が きまって いて、10番は こうげきの 中心《ちゅうしん》の 選手だった。ブラジルの ペレが 10番で 大活躍《だいかつやく》し、マラドーナ、ジダン、メッシと 名選手が つづいて、とくべつな 番号に なった。',n:['brazil','hattrick']},
+{id:'gk',q:'キーパーだけ ちがう 色《いろ》の ユニフォーム。なぜ？',o:['手《て》を つかえる 選手《せんしゅ》を しんぱんが 見分《みわ》ける ため','めだちたいから','あいてを おどろかす ため'],c:0,
+ a:'キーパーは ペナルティエリアの 中《なか》で 手を つかえる ただ ひとりの 選手。だれが キーパーか すぐ わかるように、ほかの 選手や しんぱんと ちがう 色を きる きまりに なって いる。',n:['backpass','pk']},
+{id:'four',q:'W杯《はい》は なぜ 4年《ねん》に 1回《かい》？',o:['オリンピックに ならったから','選手《せんしゅ》が つかれるから','スタジアムを つくるのに 4年 かかるから'],c:0,
+ a:'W杯が できる 前《まえ》、サッカーの 世界一《せかいいち》は オリンピックで きめて いた。そこで W杯も おなじ 4年ごとに し、オリンピックと かさならない 年に ひらく ことに した、と いわれて いる。',n:['brazil','var']}
+];
+const ST=store('nz_v1',{open:[],read:{},days:[],chain:0,first:null});const S=ST.S;
+const app=document.getElementById('app');
+const nz=id=>NZ.find(x=>x.id===id);
+function dayNo(){const d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5);}
+if(S.first===null)S.first=dayNo();
+/* きょうの なぞ：はじめた 日から 1日に 1つずつ すすむ */
+const todayQ=NZ[(dayNo()-S.first)%NZ.length];
+if(!S.open.includes(todayQ.id))S.open.push(todayQ.id);
+if(!S.days.includes(dayNo()))S.days.push(dayNo());
+ST.save();
+let view='today',cur=todayQ.id,ans=null,order=null;
+const TABS=[['today','きょうの なぞ'],['all','ぜんぶ'],['parent','おや']];
+function openQ(id,viaChain){cur=id;const r=S.read[id];ans=r?r.pick:null;order=shuffle([0,1,2]);if(viaChain){S.chain++;ST.save();}view='q';render();window.scrollTo(0,0);}
+function render(){if(!order)order=shuffle([0,1,2]);app.innerHTML='<div class="screen">'+({today:()=>qView(todayQ.id,true),q:()=>qView(cur,false),all:allView,parent:parentView}[view]())+'</div>';}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go],[data-act]');if(!b)return;
+  if(b.dataset.go){view=b.dataset.go;if(view==='today'){cur=todayQ.id;const r=S.read[cur];ans=r?r.pick:null;}render();window.scrollTo(0,0);return;}
+  const a=b.dataset.act;
+  if(parentClick(a)||a==='punlock'){render();return;}
+  if(a==='pick'){if(ans!==null)return;const q=nz(cur);ans=+b.dataset.i;S.read[cur]={pick:ans,ok:ans===q.c,d:dayNo()};q.n.forEach(id=>{if(!S.open.includes(id))S.open.push(id);});ST.save();render();}
+  else if(a==='open')openQ(b.dataset.id,b.dataset.chain==='1');
+  else if(a==='speak')speak(b.dataset.t);
+});
+function qView(id,isToday){
+  cur=id;const q=nz(id);if(ans===null&&S.read[id])ans=S.read[id].pick;const done=ans!==null;
+  return '<div class="topbar"><div><div class="sub">'+(isToday?'きょうの なぞ':'なぞ')+'　'+(Object.keys(S.read).length)+' / '+NZ.length+' といた</div><h1>サッカー なぞとき</h1></div>'+(isToday?'':'<button class="iconbtn" data-go="all" aria-label="もどる">'+ICON.back+'</button>')+'</div>'+
+   '<div class="qcard"><div class="qm">？</div><div class="qt">'+fr(q.q)+'</div></div>'+
+   '<h2>'+(done?'きみの よそう':'まず よそう して みよう')+'</h2>'+
+   '<div class="col">'+order.map(i=>'<button class="choice'+(done?(i===q.c?' ok':(i===ans?' ng':'')):'')+'" data-act="pick" data-i="'+i+'"'+(done?' disabled':'')+'>'+fr(q.o[i])+'</button>').join('')+'</div>'+
+   (done?'<div class="card col"><div class="row"><div class="grow" style="font-weight:900;font-size:18px;color:'+(ans===q.c?'var(--accent)':'var(--gold)')+'">'+(ans===q.c?'よそう どおり！':'じつは…')+'</div><button class="smallbtn" data-act="speak" data-t="'+esc(plain(q.a))+'">'+ICON.speak+' よむ</button></div><div class="ans">'+fr(q.a)+'</div></div>'+
+     '<h2>つぎの なぞ</h2><div class="col">'+q.n.map(n=>{const x=nz(n);return '<button class="nx" data-act="open" data-id="'+n+'" data-chain="1"><span class="grow">'+fr(x.q)+'</span><span class="sub">'+(S.read[n]?'といた':'あたらしい')+'</span></button>';}).join('')+'</div>':'')+
+   '<div class="spacer"></div>'+tabsBar(TABS,isToday?'today':'all');
+}
+function allView(){
+  return '<div class="topbar"><div><div class="sub">'+fr('といた なぞから、つぎの なぞが ひらく')+'</div><h1>なぞの いちらん</h1></div><div class="pill gold">'+Object.keys(S.read).length+' / '+NZ.length+'</div></div>'+
+   '<div class="col">'+NZ.map(q=>{const op=S.open.includes(q.id),rd=S.read[q.id];
+     return op?'<button class="nx" data-act="open" data-id="'+q.id+'"><span class="grow">'+fr(q.q)+'</span><span class="sub">'+(rd?'といた':(q.id===todayQ.id?'きょう':'あたらしい'))+'</span></button>'
+              :'<div class="nx lock">'+ICON.lock+'<span class="grow">？？？</span></div>';}).join('')+'</div>'+
+   '<div class="card sub">'+fr('まいにち 1つ、あたらしい なぞが ひらくよ。といた なぞの「つぎの なぞ」からも ひらける。')+'</div><div class="spacer"></div>'+tabsBar(TABS,'all');
+}
+function parentView(){
+  const rd=Object.values(S.read),ok=rd.filter(r=>r.ok).length;
+  return parentShell('<div><div class="sub" style="font-weight:700;letter-spacing:.08em">観察ノート</div><div style="font-size:22px;font-weight:900">なぞとき</div></div>'+
+   '<div class="grid3"><div class="stat"><div class="l">解いたなぞ</div><div class="v">'+rd.length+'/'+NZ.length+'</div></div><div class="stat"><div class="l">予想が的中</div><div class="v">'+ok+'</div></div><div class="stat"><div class="l">開いた日数</div><div class="v">'+S.days.length+'</div></div></div>'+
+   '<div class="stat"><div class="l">「つぎのなぞ」をたどった回数</div><div class="v">'+S.chain+'</div></div>'+
+   '<div class="stat"><div class="l">解いたなぞ</div><div class="wrap" style="margin-top:6px">'+(Object.keys(S.read).map(id=>'<span class="ptag">'+plain(nz(id).q).slice(0,14)+'…</span>').join('')||'<span class="sub">まだなし</span>')+'</div></div>'+
+   '<div class="note">「たどった回数」が解いた数に近いほど、1つの答えから次の問いへ自分で進んでいる。予想が外れても問題はない。答えを読んだあとに「じゃあ、これは？」と本人が言い出したら、その問いを教えてほしい。なぞを追加する。</div>'+
+   '<div class="sub">内容は広く知られている由来・歴史に基づく。由来に諸説あるもの（W杯の4年周期、10番の由来など）は、その旨が伝わる書き方にしている。</div>',tabsBar(TABS,'parent'));
+}
+render();
+</script>
+</body>
+</html>

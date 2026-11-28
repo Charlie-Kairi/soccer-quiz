@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>サッカー ひろば</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F2A1F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="サッカーひろば">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap">
+<style>
+html{-webkit-tap-highlight-color:transparent}
+:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+img{max-width:100%}[hidden]{display:none!important}
+body{overscroll-behavior-y:none}
+/* 1画面アプリ・縦持ち。夜のスタジアムのピッチを下地に、ライム1色を効かせる（シリーズ共通）。 */
+:root{
+  --bg:#0F2A1F; --card:#163C2D; --card2:#12332A; --line:#2E5A48;
+  --fg:#F3F7EE; --muted:#B9D1C3; --accent:#C8F43B; --accent-ink:#0F2A1F;
+  --gold:#FFB347; --gold-ink:#1A1400; --paper:#F3F7EE; --paper-ink:#0F2A1F; --paper-muted:#4F6B5C; --paper-card:#FFFFFF;
+  --font:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Yu Gothic',sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+rt{font-size:10px;font-weight:400;color:var(--muted)}
+.paper rt,.choice rt{color:var(--paper-muted)}
+#app{min-height:100%;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 16px;max-width:480px;margin:0 auto}
+.screen{display:flex;flex-direction:column;gap:14px;flex-grow:1}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.iconbtn{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:var(--fg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pill{height:36px;padding:0 14px;border-radius:18px;background:var(--card);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill.gold{background:var(--gold);color:var(--gold-ink);font-weight:900}
+h1{font-size:26px;font-weight:900;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:15px;font-weight:700;color:var(--muted);margin:0}
+.sub{font-size:13px;color:var(--muted)}
+.card{padding:14px 16px;border-radius:16px;background:var(--card)}
+.row{display:flex;align-items:center;gap:12px}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.col{display:flex;flex-direction:column;gap:10px}
+.grow{flex-grow:1;min-width:0}
+.spacer{flex-grow:1}
+.big{min-height:56px;border-radius:18px;border:0;background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:8px 12px}
+.big.ghost{background:transparent;border:2px solid var(--accent);color:var(--accent)}
+.big.quiet{background:var(--card);color:var(--fg);font-weight:700}
+.tabs{display:flex;justify-content:space-around;gap:8px;padding-top:6px;border-top:1px solid var(--line)}
+.tab{background:none;border:0;color:var(--muted);font-size:12px;font-weight:700;height:44px;padding:0 8px}
+.tab.on{color:var(--accent)}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card2);color:var(--fg);font-size:16px;font-family:inherit;padding:8px 14px}
+label{font-size:13px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.smallbtn{min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--accent);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{font-size:13px;font-weight:700;min-height:36px;padding:6px 12px;border-radius:14px;background:var(--card);color:var(--fg);border:0;white-space:nowrap}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+.tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--line);color:var(--fg);white-space:nowrap}
+.flag{border-radius:6px;flex-shrink:0;border:1px solid rgba(255,255,255,.15);display:inline-block;vertical-align:middle}
+.choice{min-height:56px;border-radius:16px;border:0;background:var(--paper);color:var(--paper-ink);font-size:15px;font-weight:900;padding:10px 12px;width:100%;text-align:left;line-height:1.4}
+.choice.ok{background:var(--accent)}.choice.ng{background:#5E8C75;color:var(--fg)}
+.choice:disabled{cursor:default}
+.result{font-size:36px;font-weight:900;color:var(--accent);line-height:1.1}
+.result.ng{color:var(--gold)}
+.paper{background:var(--paper);color:var(--paper-ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.paper .sub{color:var(--paper-muted)}
+.stat{padding:12px;border-radius:14px;background:var(--paper-card);display:flex;flex-direction:column;gap:2px}
+.stat .l{font-size:12px;color:var(--paper-muted)}.stat .v{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ptag{font-size:13px;font-weight:700;padding:6px 12px;border-radius:14px;background:#DCE8DF;color:var(--paper-ink)}
+.note{padding:14px;border-radius:16px;background:var(--paper-ink);color:var(--paper);font-size:13px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font-weight:900;padding:12px 20px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:20;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.big,.choice,.chip{transition:transform .08s}.big:active,.choice:active{transform:scale(.97)}}
+.app{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:var(--card);color:var(--fg);text-decoration:none}
+.app img{width:56px;height:56px;border-radius:14px;flex-shrink:0}
+.app .t{font-size:17px;font-weight:900;line-height:1.3}
+</style>
+</head>
+<body>
+<div id="app"><div class="screen"><div class="topbar"><div><div class="sub">あそびたい アプリを えらぼう</div><h1>サッカー ひろば</h1></div></div>
+<div class="col">
+<a class="app" href="../"><img src="../icon-180.png" alt=""><span class="grow"><span class="t">この せんしゅは だれ？</span><br><span class="sub">ヒントから <ruby>選手<rt>せんしゅ</rt></ruby>を あてる</span></span></a>
+<a class="app" href="../pk/"><img src="../pk/icon-180.png" alt=""><span class="grow"><span class="t">よみあい PK</span><br><span class="sub">キーパーの くせを よんで きめる</span></span></a>
+<a class="app" href="../timeline/"><img src="../timeline/icon-180.png" alt=""><span class="grow"><span class="t">タイムライン たんけん</span><br><span class="sub"><ruby>W杯<rt>はい</rt></ruby>や バロンドールの れきしを たどる</span></span></a>
+<a class="app" href="../tsunagari/"><img src="../tsunagari/icon-180.png" alt=""><span class="grow"><span class="t">つながり マップ</span><br><span class="sub"><ruby>選手<rt>せんしゅ</rt></ruby>から 選手へ つながりを たどる</span></span></a>
+<a class="app" href="../kantoku/"><img src="../kantoku/icon-180.png" alt=""><span class="grow"><span class="t">かんとくに なろう</span><br><span class="sub">じぶんの ベスト11を つくる</span></span></a>
+<a class="app" href="../chizu/"><img src="../chizu/icon-180.png" alt=""><span class="grow"><span class="t">サッカー せかいちず</span><br><span class="sub"><ruby>選手<rt>せんしゅ</rt></ruby>の <ruby>国<rt>くに</rt></ruby>を <ruby>地図<rt>ちず</rt></ruby>で さがす</span></span></a>
+<a class="app" href="../nazo/"><img src="../nazo/icon-180.png" alt=""><span class="grow"><span class="t">サッカー なぞとき</span><br><span class="sub">まいにち 1つ「なぜ？」を とく</span></span></a>
+</div></div></div>
+</body>
+</html>
