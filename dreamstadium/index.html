@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>ドリーム スタジアム</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F2A1F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ドリスタ">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap">
+<style>
+html{-webkit-tap-highlight-color:transparent}
+img{max-width:100%}[hidden]{display:none!important}
+body{overscroll-behavior:none}
+/* シリーズ共通：夜のスタジアムのピッチを下地に、ライム1色を効かせる */
+:root{
+  --bg:#0F2A1F; --card:#163C2D; --card2:#12332A; --line:#2E5A48;
+  --fg:#F3F7EE; --muted:#B9D1C3; --accent:#C8F43B; --accent-ink:#0F2A1F;
+  --gold:#FFB347; --gold-ink:#1A1400; --paper:#F3F7EE; --paper-ink:#0F2A1F; --paper-muted:#4F6B5C; --paper-card:#FFFFFF;
+  --font:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Yu Gothic',sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#app{min-height:100%;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto}
+.screen{display:flex;flex-direction:column;gap:14px;flex-grow:1}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.iconbtn{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:var(--fg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;font-weight:900;text-decoration:none}
+h1{font-size:26px;font-weight:900;line-height:1.25;margin:0}
+h2{font-size:15px;font-weight:700;color:var(--muted);margin:0}
+.sub{font-size:13px;color:var(--muted)}
+.card{padding:14px 16px;border-radius:16px;background:var(--card)}
+.row{display:flex;align-items:center;gap:12px}
+.col{display:flex;flex-direction:column;gap:10px}
+.grow{flex-grow:1;min-width:0}
+.spacer{flex-grow:1}
+.big{min-height:56px;border-radius:18px;border:0;background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:8px 12px}
+.big.ghost{background:transparent;border:2px solid var(--accent);color:var(--accent)}
+.big.quiet{background:var(--card);color:var(--fg);font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:14px;font-weight:700;min-height:40px;padding:6px 14px;border-radius:14px;background:var(--card);color:var(--fg);border:0;white-space:nowrap}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card2);color:var(--fg);font-size:16px;font-family:inherit;padding:8px 14px}
+.paper{background:var(--paper);color:var(--paper-ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.paper .sub{color:var(--paper-muted)}
+.stat{padding:12px;border-radius:14px;background:var(--paper-card);display:flex;flex-direction:column;gap:2px}
+.stat .l{font-size:12px;color:var(--paper-muted)}.stat .v{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.note{padding:14px;border-radius:16px;background:var(--card2);color:var(--muted);font-size:13px;line-height:1.6}
+@media (prefers-reduced-motion:no-preference){.big,.chip,.zone{transition:transform .08s}.big:active,.zone:active{transform:scale(.97)}}
+.dot{width:22px;height:22px;border-radius:11px;display:inline-block;border:2px solid rgba(255,255,255,.35);flex-shrink:0;vertical-align:middle}
+.swatch{width:44px;height:44px;border-radius:22px;border:3px solid transparent}
+.swatch.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--bg) inset}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+.vs .nm{font-weight:900;font-size:15px;line-height:1.3}
+.score{font-size:44px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.result{font-size:34px;font-weight:900;color:var(--accent);text-align:center;line-height:1.2}
+.result.ng{color:var(--gold)}
+.bracket{display:flex;flex-direction:column;gap:6px}
+.bm{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 12px;border-radius:12px;background:var(--card);font-size:14px}
+.bm .w{font-weight:900;color:var(--accent)}
+.bm .l{color:var(--muted)}
+.bm.me{outline:2px solid var(--accent)}
+.rlabel{font-size:13px;font-weight:900;color:var(--gold);margin-top:6px}
+ol.how{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.key{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;background:var(--line);font-weight:900;text-align:center;font-size:13px}
+
+/* ===== 試合画面 ===== */
+#game{position:fixed;inset:0;background:#0B2018;display:flex;flex-direction:column;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;z-index:10}
+#hud{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px));background:#0F2A1F}
+#hud .tm{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden}
+#hud .tm span.n{overflow:hidden;text-overflow:ellipsis}
+#hud .tm.r{justify-content:flex-end}
+#hud .sc{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;padding:0 6px}
+#hud .clock{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;text-align:center;line-height:1.1}
+#hud .iconbtn{width:38px;height:38px;font-size:16px}
+#stage{flex:1;position:relative;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pad{height:calc(176px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:flex;background:#0F2A1F;position:relative}
+#joyzone{flex:1;position:relative;touch-action:none}
+#joybase{position:absolute;width:124px;height:124px;border-radius:62px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);left:24px;top:24px;pointer-events:none}
+#joyknob{position:absolute;width:56px;height:56px;border-radius:28px;background:rgba(200,244,59,.85);left:32px;top:32px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+#btns{width:200px;position:relative;margin-right:max(8px,env(safe-area-inset-right,0px))}
+.gbtn{position:absolute;border:0;border-radius:50%;font-weight:900;color:var(--accent-ink);background:var(--paper);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;touch-action:none;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.gbtn.dn{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35);filter:brightness(.9)}
+#bShoot{width:92px;height:92px;right:6px;top:62px;background:var(--accent);font-size:16px}
+#bPass{width:72px;height:72px;right:104px;top:92px;font-size:15px}
+#bThru{width:64px;height:64px;right:96px;top:12px;font-size:13px;background:#DCE8DF}
+#bShoot.def{background:var(--gold)}
+#keyhint{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--muted);pointer-events:none}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,20,15,.72);z-index:5}
+#overlay .box{background:var(--card);border-radius:20px;padding:20px;width:min(320px,86%);display:flex;flex-direction:column;gap:12px;text-align:center}
+#rot{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:30;font-weight:900;font-size:18px;text-align:center;padding:20px}
+@media (orientation:landscape) and (max-height:500px){#rot.ingame{display:flex}}
+/* ---- ドリーム スタジアム 専用（カード・チーム・ずかん） ---- */
+.pill{height:36px;padding:0 14px;border-radius:18px;background:var(--card);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill.gold{background:var(--gold);color:var(--gold-ink);font-weight:900}
+.tabs{display:flex;justify-content:space-around;gap:8px;padding-top:6px;border-top:1px solid var(--line)}
+.tab{background:none;border:0;color:var(--muted);font-size:13px;font-weight:700;height:44px;padding:0 8px}
+.tab.on{color:var(--accent)}
+.smallbtn{min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--accent);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--line);color:var(--fg);white-space:nowrap}
+input[type=password]{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card2);color:var(--fg);font-size:16px;font-family:inherit;padding:8px 14px}
+label{font-size:13px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font-weight:900;padding:12px 20px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:40;white-space:nowrap}
+.pcard{position:relative;border-radius:14px;padding:7px 7px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#1A1400;border:0;width:100%;font-family:inherit;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.pcard.r1{background:linear-gradient(160deg,#E7B48A,#A86B41)}
+.pcard.r2{background:linear-gradient(160deg,#F4F8FA,#A9BAC2)}
+.pcard.r3{background:linear-gradient(160deg,#FFE48A,#E5A600)}
+.pcard.r4{background:linear-gradient(135deg,#C8F43B,#5BE3F0 50%,#C69BFF)}
+.pcard .top{display:flex;justify-content:space-between;align-items:flex-start;width:100%}
+.pcard .ovr{font-size:24px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.pcard .pos{font-size:11px;font-weight:900;padding:2px 6px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff}
+.pcard .nm{font-size:12px;font-weight:900;line-height:1.25;min-height:30px;display:flex;align-items:center;justify-content:center;word-break:keep-all;overflow-wrap:anywhere}
+.pcard .st{font-size:11px;letter-spacing:1px;line-height:1}
+.pcard .lv{font-size:11px;font-weight:700}
+.pcard svg{width:62%;height:auto}
+.pcard.unk{background:#20473A;color:var(--muted);box-shadow:none;border:2px dashed var(--line)}
+.pcard.unk .q{font-size:40px;font-weight:900;line-height:1.6}
+.pcard .new{position:absolute;top:-6px;right:-6px;background:var(--gold);color:var(--gold-ink);font-size:11px;font-weight:900;padding:2px 7px;border-radius:10px}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pitch{position:relative;width:100%;aspect-ratio:1/1.05;border-radius:18px;background:repeating-linear-gradient(180deg,#1E5A3F 0 12.5%,#1A5139 12.5% 25%);overflow:hidden;border:2px solid #2E7254}
+.pitch .ln{position:absolute;border:2px solid rgba(255,255,255,.35)}
+.slot{position:absolute;transform:translate(-50%,-50%);width:24%;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font-family:inherit}
+.slot .sd{width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;border:3px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.slot .sd.empty{background:rgba(0,0,0,.35)!important;border-style:dashed}
+.slot .sn{font-size:11px;font-weight:900;line-height:1.15;background:rgba(0,0,0,.55);padding:1px 5px;border-radius:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .sr{font-size:11px;font-weight:900;color:var(--accent)}
+.slot .sr.bad{color:var(--gold)}
+.slot.sel .sd{outline:3px solid var(--gold);outline-offset:3px}
+.plist{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--card);border:0;color:var(--fg);font-family:inherit;text-align:left;width:100%;min-height:52px}
+.prow .o{font-size:20px;font-weight:900;width:38px;text-align:center;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:#DCE8DF;overflow:hidden}.bar i{display:block;height:100%;background:#2E7254}
+.stage{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:var(--card);border:0;color:var(--fg);font-family:inherit;width:100%;text-align:left;min-height:56px}
+.stage.lock{opacity:.45}
+.stage .no{width:34px;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0;border:2px solid rgba(255,255,255,.8)}
+.stars{color:var(--gold);letter-spacing:1px;font-size:13px}
+.lvup{color:#2E7254;font-weight:900}
+.skillnote{padding:12px 14px;border-radius:14px;background:var(--paper-ink);color:var(--paper);font-size:13px;line-height:1.5}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid #DCE8DF;text-align:left}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+
+<div id="game" hidden>
+  <div id="hud">
+    <div class="tm"><span class="dot" id="hDot0"></span><span class="n" id="hName0"></span></div>
+    <div class="sc" id="hScore">0 - 0</div>
+    <div class="tm r"><span class="n" id="hName1"></span><span class="dot" id="hDot1"></span></div>
+    <div class="clock" id="hClock">2:00</div>
+    <button class="iconbtn" id="bPause" aria-label="いちじ ていし">II</button>
+  </div>
+  <div id="stage"><canvas id="cv"></canvas>
+    <div id="overlay" hidden><div class="box">
+      <h1>ひとやすみ</h1>
+      <button class="big" id="bResume">つづける</button>
+      <button class="big quiet" id="bSound">おと：オン</button>
+      <button class="big ghost" id="bQuit">しあいを やめる</button>
+    </div></div>
+  </div>
+  <div id="pad">
+    <div id="joyzone"><div id="joybase"><div id="joyknob"></div></div></div>
+    <div id="btns">
+      <button class="gbtn" id="bThru">スルー</button>
+      <button class="gbtn" id="bPass">パス</button>
+      <button class="gbtn" id="bShoot">シュート</button>
+    </div>
+    <div id="keyhint" hidden>やじるし：いどう　Shift：ダッシュ　Z：パス　X：シュート　C：スルー　P：ていし</div>
+  </div>
+</div>
+<div id="rot">スマホを たてむきに してね</div>
+
+<script>
+'use strict';
+/* =========================================================
+   ドリーム スタジアム
+   カードで あつめて そだてた せんしゅを、じぶんで うごかして たたかう。
+   せんしゅ・チームは すべて かくう（つくりもの）。
+   カードは あそぶと もらえる。おかねで かう しくみは ない。
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const hyp=Math.hypot;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function wpick(items,w){const t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<items.length;i++){r-=w[i];if(r<=0)return items[i];}return items[items.length-1];}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1800);}
+function lum(h){const p=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return (p[0]*.3+p[1]*.59+p[2]*.11);}
+function colDist(a,b){const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));const x=p(a),y=p(b);return hyp(x[0]-y[0],x[1]-y[1],x[2]-y[2]);}
+function shade(h,k){const p=[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*k));return '#'+p.map(v=>v.toString(16).padStart(2,'0')).join('');}
+function inkFor(col){return lum(col)>150?'#0F2A1F':'#FFFFFF';}
+function kitFor(t,vs){
+  if(colDist(t.c,vs.c)>120)return t;
+  const alt=colDist('#F4F4F4',vs.c)>160?{c:'#F4F4F4',d:'#8A9690'}:{c:'#2B2F36',d:'#000'};
+  return Object.assign({},t,alt);
+}
+const PARENT_CODE='2026';
+
+/* ---------- せんしゅ カード（ドリームチーム づくり と おなじ 60まい） ---------- */
+const FIRST=['レオ','マルコ','ルカ','ノア','テオ','エンゾ','カイ','ラファ','ユーゴ','ダニ','サミ','アレク','イーサン','ミロ','ニコ','トマ','ジオ','ベン','オリ','ハル','ソラ','リク','ジャン','パウロ','ヨナス','フェリ','アドリ','ロイ','エミル','マテオ'];
+const LAST=['バルディス','モレッティ','クラウゼン','アルベロ','シルヴァン','ドラコス','ファルケ','リヴェラン','オルティガ','ストラーダ','ヴァレンタ','ノルデン','サルヴィ','グランツ','エスパーダ','ルミエール','カステロ','ヴィンター','フォルテ','アマード','ソレイユ','ブランカ','テラノヴァ','ロッソーニ','ケストナー','ミラベル','ヴォルカン','ベルクマ','ダリオン','セラフィン'];
+const POSNAME={GK:'キーパー',DF:'ディフェンス',MF:'ミッドフィルダー',FW:'フォワード'};
+const SKILLS={
+  long:{n:'ロングシュート',d:'とおくからの シュートも まっすぐ とぶ'},
+  speed:{n:'スピードスター',d:'はしるのが とても はやい'},
+  head:{n:'ゴールまえの おに',d:'ゴールの ちかくで うつ シュートが つよい'},
+  magic:{n:'まほうのパス',d:'パスが ずれずに ぴったり とどく'},
+  drib:{n:'くるくるドリブル',d:'ボールを とられにくい'},
+  captain:{n:'キャプテン',d:'しあいに でると チームみんなが すこし つよくなる'},
+  wall:{n:'てつのかべ',d:'タックルで ボールを うばいやすい'},
+  save:{n:'スーパーセーブ',d:'すごい シュートも とめやすい'}
+};
+const SKILL_BY_POS={FW:['long','speed','head'],MF:['magic','drib','captain'],DF:['wall','head','captain'],GK:['save']};
+const RARE_NAME=['','ノーマル','レア','スーパー','レジェンド'];
+const MAXLV=[0,10,15,20,25];
+const RANGE=[null,[44,58],[54,68],[64,78],[76,88]];
+const BIAS={FW:{sh:6,dr:3,pa:-2,df:-18,gk:-40},MF:{sh:-4,dr:2,pa:6,df:-6,gk:-40},DF:{sh:-16,dr:-10,pa:-4,df:8,gk:-40},GK:{sh:-30,dr:-25,pa:-12,df:-10,gk:6}};
+const GROW={FW:{sh:2,dr:2,pa:1,df:1,gk:0},MF:{sh:1,dr:2,pa:2,df:1,gk:0},DF:{sh:1,dr:1,pa:1,df:2,gk:0},GK:{sh:0,dr:0,pa:1,df:1,gk:2}};
+const SPEC=[
+  [1,'GK',2,true],[1,'DF',5,true],[1,'MF',5,true],[1,'FW',3,true],
+  [1,'GK',1],[1,'DF',3],[1,'MF',3],[1,'FW',3],
+  [2,'GK',2],[2,'DF',5],[2,'MF',6],[2,'FW',5],
+  [3,'GK',1],[3,'DF',4],[3,'MF',4],[3,'FW',3],
+  [4,'GK',1],[4,'DF',1],[4,'MF',1],[4,'FW',2]
+];
+const CARDS=(()=>{const out=[];let i=0;const numPool={GK:[1,12,23],DF:[2,3,4,5,6,15,22,24,26,33],MF:[7,8,10,14,16,17,18,20,21,25,27,28],FW:[9,11,19,29,30,31,32]};const used={GK:0,DF:0,MF:0,FW:0};
+  SPEC.forEach(([r,pos,n,starter])=>{for(let k=0;k<n;k++){const Rr=rng(1000+i*97);const[lo,hi]=RANGE[r];const s={};
+    ['sh','dr','pa','df','gk'].forEach(st=>{s[st]=Math.round(clamp(lo+Rr()*(hi-lo)+BIAS[pos][st],10,99));});
+    let skill=null;if(r>=3||(r===2&&Rr()<.6)||(r===1&&Rr()<.15))skill=SKILL_BY_POS[pos][Math.floor(Rr()*SKILL_BY_POS[pos].length)];
+    const np=numPool[pos];const num=np[used[pos]%np.length];used[pos]++;
+    out.push({id:'c'+i,name:FIRST[i%30]+'・'+LAST[(i*7+Math.floor(i/30)*3)%30],pos,r,base:s,skill,num,starter:!!starter});i++;}});
+  return out;})();
+const byId=id=>CARDS.find(c=>c.id===id);
+function statsOf(c,lv){const s={};for(const k in c.base)s[k]=clamp(c.base[k]+(lv-1)*GROW[c.pos][k],1,99);return s;}
+function ovrAs(pos,s){if(pos==='GK')return s.gk;if(pos==='FW')return .45*s.sh+.25*s.dr+.2*s.pa+.1*s.df;if(pos==='MF')return .4*s.pa+.25*s.dr+.2*s.sh+.15*s.df;return .6*s.df+.2*s.pa+.1*s.dr+.1*s.sh;}
+function need(lv){return 20+lv*10;}
+
+/* ---------- 5にん＋キーパーの フォーメーション（y=0 が あいての ゴールがわ） ---------- */
+const FORMS={
+  '2-2-1':[['GK',50,90],['DF',28,70],['DF',72,70],['MF',28,45],['MF',72,45],['FW',50,20]],
+  '2-1-2':[['GK',50,90],['DF',28,70],['DF',72,70],['MF',50,47],['FW',28,22],['FW',72,22]],
+  '1-2-2':[['GK',50,90],['DF',50,72],['MF',22,48],['MF',78,48],['FW',30,22],['FW',70,22]],
+  '3-1-1':[['GK',50,90],['DF',18,68],['DF',50,72],['DF',82,68],['MF',50,45],['FW',50,20]]
+};
+const FORM_TIP={'2-2-1':'バランスが いい','2-1-2':'まえに 2にん。こうげき たくさん','1-2-2':'まんなかと まえが あつい','3-1-1':'まもりが かたい'};
+const MY_COLORS=[
+ {c:'#2F6BFF',d:'#173A9E',name:'あお'},{c:'#E8433A',d:'#8E1F18',name:'あか'},
+ {c:'#FF8A1F',d:'#9A4A00',name:'オレンジ'},{c:'#8E5BFF',d:'#4A2A9E',name:'むらさき'},
+ {c:'#13B5C8',d:'#0A6470',name:'みずいろ'},{c:'#F4F4F4',d:'#8A9690',name:'しろ'},
+ {c:'#FF5FA2',d:'#9E2A5E',name:'ピンク'},{c:'#2B2F36',d:'#000000',name:'くろ'},
+ {c:'#C8F43B',d:'#6E8A10',name:'ライム'}
+];
+const CPU_NAMES=['マルコ','テオ','エンゾ','ダニ','オスカー','ニコ','ラファ','イバン','ユーリ','サミ','ヤン','ペドロ','ミロ','ルカ','ハンス','トマ','アドリ','ケビ','ジョナ','ベン'];
+
+/* ---------- あいて（ぜんぶ かくうの チーム） ---------- */
+const STAGES=[
+  {n:'ミドリのもり SC',r:46,c:'#7BD389'},
+  {n:'ブルーオーシャンズ',r:51,c:'#3B8BF4'},
+  {n:'サンライズ FC',r:56,c:'#FF9F43'},
+  {n:'シルバーウルブズ',r:61,c:'#B8C4CC'},
+  {n:'サンダー ユナイテッド',r:66,c:'#FFD23B'},
+  {n:'レッドドラゴンズ',r:71,c:'#F4473B'},
+  {n:'スターライト シティ',r:76,c:'#A66BFF'},
+  {n:'ドリーム オールスターズ',r:81,c:'#FFFFFF'}
+];
+const STAGE_FORMS=['2-2-1','2-1-2','3-1-1','1-2-2'];
+const STAGE_REWARD={1:3,3:4,5:3,7:4}; /* はじめて かったときの とくべつ スカウト（ステージ→レア） */
+function oppFor(si){
+  if(si<STAGES.length)return Object.assign({cup:false,idx:si,form:STAGE_FORMS[si%4]},STAGES[si]);
+  const k=si-STAGES.length;const b=STAGES[k%STAGES.length];
+  return {n:b.n+'（つよい）',r:Math.min(95,83+2*k),c:b.c,cup:true,idx:si,round:k+1,form:STAGE_FORMS[k%4]};
+}
+function starsFor(r){return clamp(Math.round((r-40)/9),1,6);}
+
+/* ---------- ほぞん ---------- */
+const STORE='dreamstadium_v1';
+function defaultState(){const owned={};CARDS.filter(c=>c.starter).forEach(c=>owned[c.id]={lv:1,xp:0,got:Date.now()});
+  return {team:{name:'ドリーム スターズ',color:0},owned,form:'2-2-1',slots:Array(6).fill(null),stage:0,cleared:[],tp:0,logs:[],pending:null,seen:{},minutes:2,sound:true,played:0,win:0,draw:0,lose:0,goals:0,started:Date.now()};}
+let S=defaultState();
+try{const r=localStorage.getItem(STORE);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+const persist=save;
+
+function lvOf(id){return (S.owned[id]&&S.owned[id].lv)||1;}
+function ovr(id){const c=byId(id);return Math.round(ovrAs(c.pos,statsOf(c,lvOf(id))));}
+function slotRating(pos,id){if(!id)return 0;const c=byId(id);const v=ovrAs(pos,statsOf(c,lvOf(id)));return Math.round(v*(c.pos===pos?1:.85));}
+function teamPower(){const F=FORMS[S.form];const all=F.map(([pos],i)=>slotRating(pos,S.slots[i]));
+  return {total:Math.round(all.reduce((a,b)=>a+b,0)/all.length),full:S.slots.length===F.length&&S.slots.every(Boolean)};}
+function autoLineup(){const F=FORMS[S.form];const ids=Object.keys(S.owned);const slots=Array(F.length).fill(null);const usedP=new Set();
+  const pairs=[];F.forEach(([pos],i)=>ids.forEach(id=>pairs.push([slotRating(pos,id)+(byId(id).pos===pos?5:0),i,id])));
+  pairs.sort((a,b)=>b[0]-a[0]);for(const[,i,id]of pairs){if(slots[i]||usedP.has(id))continue;slots[i]=id;usedP.add(id);}
+  S.slots=slots;save();}
+if(!Array.isArray(S.slots)||S.slots.length!==6||!S.slots.some(Boolean))autoLineup();
+function myColor(){return MY_COLORS[S.team.color]||MY_COLORS[0];}
+
+/* ---------- カードの のうりょく → しあいの うごき ---------- */
+const N=v=>clamp((v-35)/55,0,1.15);
+function fyFromY(y){return clamp(.2+(70-y)*.0084,.1,.7);}
+function mkSt(s,skill,cap){
+  const st={spd:N(.5*s.dr+.5*Math.max(s.df,s.sh,s.pa)),dr:N(s.dr),sh:N(s.sh),pa:N(s.pa),df:N(s.df),gk:N(s.gk)};
+  for(const k in st)st[k]+=cap;
+  if(skill==='speed')st.spd+=.2;
+  return st;
+}
+function homeLine(){
+  const F=FORMS[S.form];const cap=S.slots.some(id=>id&&byId(id).skill==='captain')?.04:0;
+  return F.map(([pos,x,y],i)=>{const id=S.slots[i];const c=byId(id);const s=statsOf(c,lvOf(id));
+    return {role:pos==='GK'?'gk':'f',fx:x/100,fy:pos==='GK'?.02:fyFromY(y),name:c.name.split('・')[0],num:c.num,id,skill:c.skill,st:mkSt(s,c.skill,cap)};});
+}
+const OPP_BIAS={FW:{sh:4,dr:2,pa:-2,df:-8,gk:-30},MF:{sh:-2,dr:1,pa:4,df:-2,gk:-30},DF:{sh:-8,dr:-4,pa:-2,df:5,gk:-30},GK:{sh:-20,dr:-15,pa:-5,df:-5,gk:0}};
+function awayLine(opp){
+  const F=FORMS[opp.form];const names=shuffle(CPU_NAMES);const nums=[1,4,5,8,10,9];
+  return F.map(([pos,x,y],i)=>{const b=OPP_BIAS[pos];const v=k=>opp.r+rand(-6,6)+b[k];
+    const s={sh:v('sh'),dr:v('dr'),pa:v('pa'),df:v('df'),gk:pos==='GK'?opp.r+rand(-3,3):20};
+    return {role:pos==='GK'?'gk':'f',fx:x/100,fy:pos==='GK'?.02:fyFromY(y),name:names[i],num:nums[i],id:null,skill:null,st:mkSt(s,null,0)};});
+}
+
+/* ================= おと・しあいエンジン（ミニ スタジアム から。せんしゅごとの のうりょくで うごきが かわる） ================= */
+/* ================= おと ================= */
+const SND={ac:null,
+  init(){if(this.ac||!S.sound)return;try{this.ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}},
+  tone(f,d,type='sine',vol=.15,f2=null,delay=0){const a=this.ac;if(!a||!S.sound)return;const t=a.currentTime+delay;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02);},
+  noise(d,vol=.2,freq=800,delay=0){const a=this.ac;if(!a||!S.sound)return;const t=a.currentTime+delay;const n=Math.floor(a.sampleRate*d),buf=a.createBuffer(1,n,a.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=buf;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;const g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t);},
+  kick(p=.5){this.tone(160,.09,'triangle',.18+p*.12,60);this.noise(.05,.12,1200);},
+  whistle(n=1){for(let i=0;i<n;i++){this.tone(2300,.22,'square',.04,2150,i*.32);this.tone(2350,.22,'sine',.06,2250,i*.32);}},
+  goal(){[523,659,784,1046].forEach((f,i)=>this.tone(f,.25,'triangle',.14,null,i*.1));this.noise(1.4,.12,600,.05);},
+  steal(){this.tone(320,.08,'square',.05,200);},
+  save(){this.tone(200,.15,'sawtooth',.06,90);this.noise(.3,.1,500);}
+};
+document.addEventListener('pointerdown',()=>{SND.init();if(SND.ac&&SND.ac.state==='suspended')SND.ac.resume();},{capture:true});
+
+/* ================= 試合エンジン ================= */
+const R=.8, BR=.35;
+let M=null;            // いまの しあい
+let onMatchEnd=null;   // しあい後の しょり
+
+function depthToY(m,t,d){return t===0?m.L*(1-d):m.L*d;}
+function yToDepth(m,t,y){return t===0?1-y/m.L:y/m.L;}
+function aSign(t){return t===0?-1:1;}       // こうげき方向
+function goalY(m,t){return t===0?0:m.L;}    // せめる ゴール
+function ownGoalY(m,t){return t===0?m.L:0;} // まもる ゴール
+function dist(a,b){return hyp(a.x-b.x,a.y-b.y);}
+
+function newMatch(o){
+  const n=5;
+  const m={n,W:n===3?30:40,L:n===3?46:60,goalW:n===3?6:7,diff:o.diff,time:o.minutes*60,total:o.minutes*60,
+    score:[0,0],shots:[0,0],poss:[0,0],scorers:[],teams:[o.home,o.away],players:[],clock:0,
+    ball:{x:0,y:0,vx:0,vy:0,owner:null,lastTouch:null,passTo:null,kickId:0,tried:{},trail:[]},
+    state:'kickoff',stateT:1.4,msg:'',sub:'',kickTeam:0,ctrl:null,runTimer:2,tour:!!o.tour,pressT:0};
+  m.boxW=m.goalW+8;m.boxD=n===3?6:8;
+  for(let t=0;t<2;t++){
+    const line=t===0?o.homeLine:o.awayLine;
+    line.forEach((q,i)=>m.players.push(mkP(m,t,q.role,q.fx,q.fy,q.name,q.num,i,q)));
+  }
+  resetKickoff(m,Math.random()<.5?0:1);
+  return m;
+}
+function mkP(m,team,role,fx,fy,name,num,idx,q){return {st:q.st,skill:q.skill,id:q.id,team,role,base:{fx,fy},name,num,idx,x:0,y:0,vx:0,vy:0,fx:0,fy:aSign(team),cool:0,tackleT:0,slowT:0,diveT:0,holdT:0,think:0,dDir:{x:0,y:aSign(team)},runTo:null,stam:1,pressT:0};}
+
+function resetKickoff(m,team){
+  const b=m.ball;
+  for(const p of m.players){
+    p.vx=p.vy=0;p.fx=0;p.fy=aSign(p.team);p.cool=0;p.tackleT=0;p.slowT=0;p.runTo=null;p.holdT=0;p.pressT=0;
+    if(p.role==='gk'){p.x=m.W/2;p.y=depthToY(m,p.team,.03);}
+    else{p.x=p.base.fx*m.W;p.y=depthToY(m,p.team,Math.min(p.base.fy*.8,.42));}
+  }
+  const fw=m.players.filter(p=>p.team===team&&p.role==='f').sort((a,c)=>c.base.fy-a.base.fy||Math.abs(a.base.fx-.5)-Math.abs(c.base.fx-.5))[0];
+  fw.x=m.W/2;fw.y=m.L/2-aSign(team)*1.3;
+  b.owner=fw;b.lastTouch=fw;b.passTo=null;b.vx=b.vy=0;b.trail=[];
+  b.x=fw.x;b.y=fw.y+aSign(team)*(R+BR+.15);
+  m.ctrl=team===0?fw:nearestTo(m,0,m.W/2,m.L/2,null);
+  m.state='kickoff';m.stateT=1.3;m.msg='キックオフ！';m.sub='';
+}
+function nearestTo(m,team,x,y,except){let best=null,bd=1e9;for(const p of m.players){if(p.team!==team||p.role==='gk'||p===except)continue;const d=hyp(p.x-x,p.y-y);if(d<bd){bd=d;best=p;}}return best;}
+function keeperOf(m,t){return m.players.find(p=>p.team===t&&p.role==='gk');}
+
+// つよさ
+const spHuman=p=>5.4+1.2*p.st.spd;
+const spMate=p=>5.1+1.2*p.st.spd;
+const spCpu=(m,p)=>4.6+1.4*p.st.spd+.2*m.diff;
+const stealRate=m=>.35+m.diff*.36;
+const cpuErr=m=>1.7-m.diff*.27;
+const gkSkill=(m,kp)=>clamp(.48+.42*Math.min(1.1,kp.st.gk)+(kp.skill==='save'?.08:0)+(kp.team===1?m.diff*.02:0),.3,.9);
+
+function steer(p,dx,dy,maxSp,dt,acc=10){const k=Math.min(1,acc*dt);p.vx+=(dx*maxSp-p.vx)*k;p.vy+=(dy*maxSp-p.vy)*k;}
+function goTo(p,x,y,sp,dt,slowR=1.5){const dx=x-p.x,dy=y-p.y,d=hyp(dx,dy);if(d<.15){steer(p,0,0,0,dt);return d;}const f=Math.min(1,d/slowR);steer(p,dx/d*f,dy/d*f,sp,dt);return d;}
+
+// ボールの うごき予測（まさつ込み）
+function ballStep(s,dt){s.x+=s.vx*dt;s.y+=s.vy*dt;const sp=hyp(s.vx,s.vy);if(sp>0){const ns=Math.max(0,sp-(sp*.45+2.2)*dt);s.vx*=ns/sp;s.vy*=ns/sp;}}
+function intercept(m,p,sp){
+  const b=m.ball;const s={x:b.x,y:b.y,vx:b.vx,vy:b.vy};
+  for(let t=0;t<=2.4;t+=.05){
+    if(hyp(s.x-p.x,s.y-p.y)-R<=sp*t)return {x:clamp(s.x,.5,m.W-.5),y:clamp(s.y,.5,m.L-.5)};
+    ballStep(s,.05);
+  }
+  return {x:clamp(s.x,.5,m.W-.5),y:clamp(s.y,.5,m.L-.5)};
+}
+
+function kick(m,p,vx,vy,power=.5){
+  const b=m.ball;b.owner=null;b.vx=vx;b.vy=vy;b.lastTouch=p;b.kickId++;b.passTo=null;p.cool=.28;p.holdT=0;
+  SND.kick(power);
+}
+function take(m,p){
+  const b=m.ball;b.owner=p;b.lastTouch=p;b.passTo=null;p.holdT=0;
+  if(p.team===0&&p.role!=='gk')m.ctrl=p;
+}
+
+function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=l2?((px-ax)*dx+(py-ay)*dy)/l2:0;t=clamp(t,0,1);return hyp(px-(ax+dx*t),py-(ay+dy*t));}
+
+function doPass(m,p,dir,thru){
+  const b=m.ball;const s=aSign(p.team);
+  let best=null,bs=-1e9;
+  for(const q of m.players){
+    if(q.team!==p.team||q===p)continue;
+    const dx=q.x-p.x,dy=q.y-p.y,d=hyp(dx,dy);if(d<2.5)continue;
+    let sc=(dx*dir.x+dy*dir.y)/d*3-d*.045+(dy*s)/m.L*1.2;
+    if(q.role==='gk')sc-=thru?9:2.8;
+    for(const o of m.players){if(o.team===p.team)continue;const sd=segDist(o.x,o.y,p.x,p.y,q.x,q.y);if(sd<2.2)sc-=(2.2-sd)*.9;}
+    if(sc>bs){bs=sc;best=q;}
+  }
+  if(!best)return false;
+  let tx=best.x+best.vx*.35,ty=best.y+best.vy*.35;
+  if(thru){
+    const ahead=m.n===3?6:7.5;
+    tx=clamp(best.x+dir.x*2.5,2,m.W-2);
+    ty=clamp(best.y+s*ahead,3,m.L-3);
+    best.runTo={x:tx,y:ty,t:2.2};
+  }
+  const d=hyp(tx-p.x,ty-p.y)||1;const sp=clamp(8.5+d*.55,11,21)+(p.skill==='magic'?1:0);
+  const nz=(1-Math.min(1,p.st.pa))*.12*(p.skill==='magic'?.35:1);
+  const ang=Math.atan2(ty-p.y,tx-p.x)+(Math.random()+Math.random()-1)*nz;
+  kick(m,p,Math.cos(ang)*sp,Math.sin(ang)*sp,.4);
+  b.passTo=best;b.passT=0;
+  if(p.team===0&&best.role!=='gk')m.ctrl=best;
+  return true;
+}
+
+function doShoot(m,p,power,aimX){
+  const b=m.ball;const gy=goalY(m,p.team),gx=m.W/2;const kp=keeperOf(m,1-p.team);
+  let tx;
+  if(aimX!=null&&Math.abs(aimX)>.2)tx=gx+Math.sign(aimX)*m.goalW*.4*Math.min(1,Math.abs(aimX)*1.3);
+  else{const side=kp.x>gx?-1:1;tx=gx+side*m.goalW*.3;}
+  const d=hyp(tx-p.x,gy-p.y);
+  let shv=Math.min(1.1,p.st.sh);if(p.skill==='head'&&d<11)shv+=.15;
+  const sp=14+power*13+shv*3;
+  let err=(.025+Math.pow(power,3)*.11+d*.0025*(p.skill==='long'?.4:1))*(1.45-.9*shv);
+  if(p.team===1)err*=cpuErr(m);
+  const g=(Math.random()+Math.random()-1);
+  const ang=Math.atan2(gy-p.y,tx-p.x)+g*err*1.4;
+  kick(m,p,Math.cos(ang)*sp,Math.sin(ang)*sp,.6+power*.4);
+  m.shots[p.team]++;
+}
+
+function steal(m,p,o){
+  const b=m.ball;o.cool=.6;o.slowT=.45;SND.steal();
+  if(Math.random()<.6){take(m,p);}
+  else{const a=Math.random()*Math.PI*2;b.owner=null;b.vx=Math.cos(a)*5;b.vy=Math.sin(a)*5;b.lastTouch=p;b.kickId++;b.passTo=null;}
+}
+function tackle(m,p){if(p.tackleT>0||p.cool>0||p.slowT>0)return;p.tackleT=.32;p.tackled=false;}
+
+/* ---- にんげんの そうさ ---- */
+const IN={jx:0,jy:0,dash:false,charge:false,chargeT:0,act:[]};
+function humanControl(m,dt){
+  const p=m.ctrl;if(!p)return;const b=m.ball;
+  const hasBall=b.owner===p;const ourBall=b.owner&&b.owner.team===0;
+  const mag=hyp(IN.jx,IN.jy);
+  const dir=mag>.15?{x:IN.jx/mag,y:IN.jy/mag}:{x:p.fx,y:p.fy};
+  while(IN.act.length){
+    const a=IN.act.shift();
+    if(a.t==='pass'){if(hasBall)doPass(m,p,dir,false);else if(!ourBall)switchPlayer(m);}
+    else if(a.t==='thru'){if(hasBall)doPass(m,p,dir,true);else if(!ourBall)callPress(m);}
+    else if(a.t==='shootDown'){if(!hasBall&&!ourBall)tackle(m,p);}
+    else if(a.t==='shootUp'){if(hasBall)doShoot(m,p,a.power,IN.jx);}
+  }
+  if(IN.charge&&hasBall)IN.chargeT+=dt;
+  let sp=spHuman(p);
+  const wantDash=(IN.dash||mag>.92)&&mag>.15;
+  if(wantDash&&p.stam>.05){sp+=2.0;p.stam=Math.max(0,p.stam-dt*.24);}else p.stam=Math.min(1,p.stam+dt*.13);
+  if(hasBall)sp*=.9;
+  if(p.slowT>0)sp*=.45;
+  if(p.tackleT>0)return;
+  // パスを うけに いく（じどう）
+  if(!b.owner&&b.passTo===p&&b.lastTouch&&b.lastTouch.team===0&&(b.passT||0)<1.6){
+    const t=p.runTo&&p.runTo.t>0?intercept(m,p,sp):intercept(m,p,sp);goTo(p,t.x,t.y,sp,dt,.4);return;
+  }
+  if(mag>.15){const f=Math.min(1,mag*1.25);steer(p,IN.jx/mag*f,IN.jy/mag*f,sp,dt,12);p.fx=IN.jx/mag;p.fy=IN.jy/mag;}
+  else steer(p,0,0,0,dt,10);
+}
+function switchPlayer(m){
+  const b=m.ball;const list=m.players.filter(p=>p.team===0&&p.role==='f').sort((a,c)=>dist(a,b)-dist(c,b));
+  m.ctrl=list[0]===m.ctrl?list[1]:list[0];
+}
+function callPress(m){
+  const b=m.ball;const q=nearestTo(m,0,b.x,b.y,m.ctrl);if(q)q.pressT=3;
+}
+
+/* ---- CPU と なかまの うごき ---- */
+function formPos(m,p,attacking){
+  const b=m.ball;const bd=yToDepth(m,p.team,b.y);
+  let d=p.base.fy+(bd-.5)*.55+(attacking?.12:-.06);
+  if(!attacking&&p.base.fy<.3)d=Math.min(d,bd-.04);
+  d=clamp(d,.07,attacking?.9:.72);
+  let x=p.base.fx*m.W+(b.x-m.W/2)*.35+Math.sin(m.clock*.6+p.idx*1.7)*1.0;
+  return {x:clamp(x,2,m.W-2),y:depthToY(m,p.team,d)};
+}
+function chasers(m,team){
+  const b=m.ball;const res=[];
+  const cand=m.players.filter(p=>p.team===team&&p.role==='f'&&!(team===0&&p===m.ctrl));
+  if(!cand.length)return res;
+  cand.sort((a,c)=>dist(a,b)-dist(c,b));
+  if(team===1){
+    res.push(cand[0]);
+    if(b.owner&&b.owner.team===0&&m.diff>=1.4&&cand[1]&&dist(cand[1],b)<9)res.push(cand[1]);
+  }else{
+    const c=m.ctrl;const dc=c?dist(c,b):99;
+    for(const p of cand)if(p.pressT>0)res.push(p);
+    if(!b.owner){if(dist(cand[0],b)<dc-1&&!res.includes(cand[0]))res.push(cand[0]);}
+    else if(b.owner.team===1&&dc>9&&!res.includes(cand[0]))res.push(cand[0]);
+  }
+  return res;
+}
+function ai(m,p,dt,ch){
+  const b=m.ball;
+  if(p.role==='gk')return keeperAI(m,p,dt);
+  if(p.tackleT>0)return;
+  let sp=p.team===1?spCpu(m,p):spMate(p);
+  if(p.slowT>0)sp*=.45;
+  if(b.owner===p){if(p.team===1)cpuOwner(m,p,dt,sp);else m.ctrl=p;return;}
+  const ownerTeam=b.owner?b.owner.team:-1;
+  if(!b.owner&&b.passTo===p&&b.lastTouch&&b.lastTouch.team===p.team){const t=intercept(m,p,sp);goTo(p,t.x,t.y,sp,dt,.4);return;}
+  if(p.runTo&&p.runTo.t>0){p.runTo.t-=dt;if(goTo(p,p.runTo.x,p.runTo.y,sp,dt,.6)<.8)p.runTo=null;return;}
+  if(ownerTeam===p.team){const t=formPos(m,p,true);goTo(p,t.x,t.y,sp*.85,dt);return;}
+  if(ch.includes(p)){
+    const csp=sp+(p.team===1?.5:.3);
+    if(!b.owner){const t=intercept(m,p,csp);goTo(p,t.x,t.y,csp,dt,.3);}
+    else{const og=ownGoalY(m,p.team);const dx=m.W/2-b.x,dy=og-b.y,d=hyp(dx,dy)||1;goTo(p,b.x+dx/d*.9,b.y+dy/d*.9,csp,dt,.5);}
+    return;
+  }
+  const t=formPos(m,p,false);
+  // ちかくの あいてを マーク
+  let mk=null,md=8;
+  for(const o of m.players){if(o.team===p.team||o.role==='gk'||o===b.owner)continue;const d=hyp(o.x-t.x,o.y-t.y);if(d<md){md=d;mk=o;}}
+  if(mk&&ownerTeam!==-1){const og=ownGoalY(m,p.team);const dx=m.W/2-mk.x,dy=og-mk.y,d=hyp(dx,dy)||1;t.x=(t.x+mk.x+dx/d*1.6)/2;t.y=(t.y+mk.y+dy/d*1.6)/2;}
+  goTo(p,t.x,t.y,sp*.9,dt);
+}
+function cpuOwner(m,p,dt,sp){
+  const gx=m.W/2,gy=goalY(m,p.team);const dG=hyp(gx-p.x,gy-p.y);
+  let np=99;for(const o of m.players)if(o.team!==p.team&&o.role==='f')np=Math.min(np,dist(o,p));
+  p.think-=dt;
+  if(p.think<=0){
+    p.think=rand(.18,.34)-m.diff*.03;
+    const range=m.n===3?13:16;
+    if(dG<6.5||(dG<range&&Math.random()<(.18+m.diff*.1)*(laneBlocked(m,p,gx,gy)?.35:1))){doShoot(m,p,rand(.4,.85),null);return;}
+    const fwd={x:0,y:aSign(p.team)};
+    if(np<2.7&&Math.random()<.35+m.diff*.15){if(doPass(m,p,fwd,Math.random()<.2+m.diff*.1))return;}
+    if(Math.random()<.06+m.diff*.04){if(doPass(m,p,fwd,Math.random()<.3))return;}
+    let dx=gx-p.x,dy=gy-p.y;const l=hyp(dx,dy)||1;dx/=l;dy/=l;
+    for(const o of m.players){if(o.team===p.team||o.role==='gk')continue;const ox=p.x-o.x,oy=p.y-o.y,d=hyp(ox,oy)||1;if(d<6){const w=(6-d)/6*1.5;dx+=ox/d*w;dy+=oy/d*w;}}
+    if(p.x<3)dx+=.9;if(p.x>m.W-3)dx-=.9;
+    const l2=hyp(dx,dy)||1;p.dDir={x:dx/l2,y:dy/l2};
+  }
+  steer(p,p.dDir.x,p.dDir.y,sp*.92,dt,8);
+}
+function laneBlocked(m,p,gx,gy){for(const o of m.players){if(o.team===p.team||o.role==='gk')continue;if(segDist(o.x,o.y,p.x,p.y,gx,gy)<1.4&&dist(o,p)<9)return true;}return false;}
+function keeperAI(m,p,dt){
+  const b=m.ball;const og=ownGoalY(m,p.team);const s=aSign(p.team);const gx=m.W/2;
+  if(b.owner===p){p.holdT+=dt;steer(p,0,0,0,dt);p.fx=0;p.fy=s;if(p.holdT>1.1)doPass(m,p,{x:0,y:s},false);return;}
+  p.holdT=0;
+  const kmul=(.85+.3*Math.min(1,p.st.gk))*(p.team===1?.95+m.diff*.04:1);
+  const lineY=og+s*1.3;
+  if(!b.owner&&b.vy*s<-3&&b.lastTouch&&b.lastTouch.team!==p.team){
+    const t=(lineY-b.y)/b.vy;
+    if(t>0&&t<1.6){const cx=b.x+b.vx*t;const tx=clamp(cx,gx-m.goalW/2-.8,gx+m.goalW/2+.8);goTo(p,tx,lineY,7.5*kmul,dt,.3);if(Math.abs(cx-p.x)>1&&t<.45&&p.diveT<=0)p.diveT=.4;return;}
+  }
+  const inBox=Math.abs(b.x-gx)<m.boxW/2&&Math.abs(b.y-og)<m.boxD;
+  if(!b.owner&&inBox&&hyp(b.vx,b.vy)<9){goTo(p,b.x,b.y,6.5*kmul,dt,.3);return;}
+  const dx=b.x-gx,dy=b.y-og,d=hyp(dx,dy)||1;const r=Math.min(2.4,.8+d*.05);
+  const tx=clamp(gx+dx/d*r,gx-m.goalW/2-.4,gx+m.goalW/2+.4);
+  let ty=og+dy/d*r;ty=s<0?clamp(ty,og-3,og-.5):clamp(ty,og+.5,og+3);
+  goTo(p,tx,ty,5.5*kmul,dt,.6);
+}
+
+/* ---- 1フレームの しんこう ---- */
+function update(m,dt){
+  const b=m.ball;m.clock+=dt;
+  if(m.state==='kickoff'){m.stateT-=dt;if(m.stateT<=0){m.state='play';m.msg='';SND.whistle(1);}return;}
+  if(m.state==='goal'||m.state==='end'){
+    m.stateT-=dt;
+    if(!b.owner){ballStep(b,dt);b.y=clamp(b.y,-1.6,m.L+1.6);}
+    for(const p of m.players){p.vx*=.9;p.vy*=.9;p.x+=p.vx*dt;p.y+=p.vy*dt;}
+    if(m.stateT<=0){
+      if(m.state==='end'){m.state='over';finishMatch(m);}
+      else if(m.time<=0){m.state='end';m.stateT=1.8;m.msg='しあい しゅうりょう！';m.sub='';SND.whistle(3);}
+      else resetKickoff(m,m.kickTeam);
+    }
+    return;
+  }
+  if(m.state!=='play')return;
+  m.time-=dt;
+  if(m.time<=0){m.time=0;m.state='end';m.stateT=1.8;m.msg='しあい しゅうりょう！';m.sub='';SND.whistle(3);return;}
+  if(b.owner)m.poss[b.owner.team]+=dt;
+  if(!b.owner)b.passT=(b.passT||0)+dt;
+
+  // なかまの フリーラン
+  m.runTimer-=dt;
+  if(m.runTimer<=0){m.runTimer=rand(2.5,4.5);
+    if(b.owner&&b.owner.team===0){const cand=m.players.filter(p=>p.team===0&&p.role==='f'&&p!==m.ctrl&&p.base.fy>.35);
+      if(cand.length){const p=cand[Math.floor(Math.random()*cand.length)];const d=clamp(yToDepth(m,0,p.y)+.18,.3,.88);p.runTo={x:clamp(p.x+rand(-5,5),3,m.W-3),y:depthToY(m,0,d),t:2};}}
+  }
+  // にんげんが ボールを うしなったら ちかい選手に きりかえ
+  const c=m.ctrl;
+  if(c&&(!b.owner||b.owner.team===1)&&!(b.passTo===c)){
+    const nb=nearestTo(m,0,b.x,b.y,null);
+    if(nb&&nb!==c&&dist(c,b)>dist(nb,b)+5&&c.tackleT<=0)m.ctrl=nb;
+  }
+  humanControl(m,dt);
+  const ch0=chasers(m,0),ch1=chasers(m,1);
+  for(const p of m.players){if(p!==m.ctrl)ai(m,p,dt,p.team===0?ch0:ch1);}
+
+  // うごかす
+  for(const p of m.players){
+    if(p.tackleT>0){p.tackleT-=dt;const l=7.5;p.vx=p.fx*l;p.vy=p.fy*l;if(p.tackleT<=0){p.slowT=p.tackled?0:.35;p.vx*=.3;p.vy*=.3;}}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    p.cool=Math.max(0,p.cool-dt);p.slowT=Math.max(0,p.slowT-dt);p.diveT=Math.max(0,p.diveT-dt);p.pressT=Math.max(0,p.pressT-dt);
+    if(p.runTo&&p.runTo.t<=0)p.runTo=null;
+    if(p!==m.ctrl||hyp(IN.jx,IN.jy)<.15){const sp=hyp(p.vx,p.vy);if(sp>.6&&p.tackleT<=0){p.fx+=(p.vx/sp-p.fx)*.25;p.fy+=(p.vy/sp-p.fy)*.25;const l=hyp(p.fx,p.fy)||1;p.fx/=l;p.fy/=l;}}
+    p.x=clamp(p.x,R,m.W-R);
+    p.y=p.role==='gk'?clamp(p.y,-.2,m.L+.2):clamp(p.y,.6,m.L-.6);
+  }
+  // ぶつかり
+  const ps=m.players;
+  for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
+    const a=ps[i],c2=ps[j];const dx=c2.x-a.x,dy=c2.y-a.y,d=hyp(dx,dy);
+    if(d>0&&d<2*R){const o=(2*R-d)/2;const ux=dx/d,uy=dy/d;
+      const wa=b.owner===a?.3:.5,wc=b.owner===c2?.3:.5;a.x-=ux*o*wa*2;a.y-=uy*o*wa*2;c2.x+=ux*o*wc*2;c2.y+=uy*o*wc*2;}
+  }
+  updateBall(m,dt);
+  checkSteal(m,dt);
+}
+
+function updateBall(m,dt){
+  const b=m.ball;
+  if(b.owner){
+    const p=b.owner;const off=R+BR+.15;
+    b.x=clamp(p.x+p.fx*off,BR,m.W-BR);b.y=clamp(p.y+p.fy*off,.15,m.L-.15);b.vx=p.vx;b.vy=p.vy;b.trail.length=0;return;
+  }
+  const sp0=hyp(b.vx,b.vy);
+  if(sp0>14){b.trail.push({x:b.x,y:b.y});if(b.trail.length>6)b.trail.shift();}else if(b.trail.length)b.trail.shift();
+  ballStep(b,dt);
+  if(b.x<BR){b.x=BR;b.vx=Math.abs(b.vx)*.7;}
+  if(b.x>m.W-BR){b.x=m.W-BR;b.vx=-Math.abs(b.vx)*.7;}
+  const inGoal=Math.abs(b.x-m.W/2)<m.goalW/2-BR*.3;
+  if(b.y<0){if(inGoal)return scoreGoal(m,0);return goalKick(m,1);}
+  if(b.y>m.L){if(inGoal)return scoreGoal(m,1);return goalKick(m,0);}
+  const sp=hyp(b.vx,b.vy);
+  // キーパー
+  for(const kp of m.players){
+    if(kp.role!=='gk'||kp.cool>0)continue;
+    const reach=R+.6+(kp.diveT>0?1.1:0);
+    if(dist(kp,b)>reach)continue;
+    const mine=b.lastTouch&&b.lastTouch.team===kp.team;
+    if(mine||sp<11){take(m,kp);return;}
+    const key=b.kickId+'_'+kp.team;
+    if(b.tried[key])continue;
+    b.tried[key]=1;
+    const off=Math.abs(b.x-kp.x);
+    const pr=clamp(gkSkill(m,kp)-(sp-15)*.015-off*.05+(kp.diveT>0?.05:0),.1,.92);
+    if(Math.random()<pr){
+      SND.save();
+      if(sp<19){take(m,kp);}
+      else{const sd=Math.sign(b.x-kp.x)||(Math.random()<.5?-1:1);b.vx=sd*rand(6,10);b.vy=-b.vy*.3;b.lastTouch=kp;b.kickId++;kp.cool=.4;}
+      return;
+    }
+  }
+  // フィールドの選手
+  let best=null,bd=1e9;
+  for(const p of m.players){
+    if(p.role==='gk'||p.cool>0)continue;
+    const d=dist(p,b);if(d<R+BR+.4&&d<bd){bd=d;best=p;}
+  }
+  if(best){
+    const mine=b.lastTouch&&b.lastTouch.team===best.team;
+    if(sp<17||(mine&&sp<23)){take(m,best);}
+    else{const key='d'+b.kickId+'_'+m.players.indexOf(best);if(!b.tried[key]){b.tried[key]=1;if(Math.random()<.45){b.vx=-b.vx*.25+rand(-4,4);b.vy=-b.vy*.25+rand(-4,4);b.lastTouch=best;b.kickId++;best.cool=.3;SND.kick(.3);}}}
+  }
+}
+function checkSteal(m,dt){
+  const b=m.ball,o=b.owner;if(!o||o.role==='gk')return;
+  for(const p of m.players){
+    if(p.team===o.team||p.role==='gk'||p.cool>0)continue;
+    const d=dist(p,o);
+    if(p.tackleT>0&&!p.tackled&&d<2*R+.9){
+      p.tackled=true;
+      const pr=clamp((p.team===0?.68:.56)+(p.st.df-o.st.dr)*.35+(p.skill==='wall'?.12:0)-(o.skill==='drib'?.1:0),.2,.9);
+      if(Math.random()<pr){steal(m,p,o);return;}
+      p.tackleT=0;p.slowT=.6;continue;
+    }
+    if(p===m.ctrl)continue;
+    if(d<2*R+.5){const f=clamp(1+(p.st.df-o.st.dr)*.8,.4,1.6)*(p.skill==='wall'?1.2:1)*(o.skill==='drib'?.75:1);const rate=(p.team===1?stealRate(m):.9)*f;if(Math.random()<rate*dt){steal(m,p,o);return;}}
+  }
+}
+function scoreGoal(m,team){
+  const b=m.ball;m.score[team]++;m.state='goal';m.stateT=2.4;m.kickTeam=1-team;
+  const sc=b.lastTouch;const og=!sc||sc.team!==team;
+  m.msg='ゴール！';m.sub=og?'オウンゴール':sc.name+' せんしゅ';
+  m.scorers.push({team,name:og?'オウンゴール':sc.name,id:og?null:sc.id,t:m.total-m.time});
+  b.y=team===0?-.3:m.L+.3;b.vx*=.5;b.vy*=.3;
+  SND.goal();
+}
+function goalKick(m,team){
+  const b=m.ball;const kp=keeperOf(m,team);
+  kp.x=m.W/2;kp.y=depthToY(m,team,.04);kp.vx=kp.vy=0;
+  for(const p of m.players){if(p.team!==team){const d=hyp(p.x-kp.x,p.y-kp.y);if(d<9){p.y=depthToY(m,team,(9)/m.L+.05);}}}
+  take(m,kp);kp.holdT=-.3;
+  m.flash={t:1,txt:'ゴールキック'};
+}
+
+/* ---- えがく ---- */
+const cv=$('#cv'),ctx=cv.getContext('2d');const FONT="'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Yu Gothic',sans-serif";let VW=0,VH=0,DPR=1,SC=1,OX=0,OY=0;
+function resize(){
+  const r=$('#stage').getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);VW=r.width;VH=r.height;
+  cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
+  if(M){SC=Math.min((VW-16)/M.W,(VH-12)/(M.L+3.6));OX=(VW-M.W*SC)/2;OY=(VH-M.L*SC)/2;}
+}
+window.addEventListener('resize',()=>{resize();});
+const X=x=>OX+x*SC,Y=y=>OY+y*SC;
+function draw(m){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle='#0B2018';ctx.fillRect(0,0,VW,VH);
+  // しばふ
+  const bands=12;for(let i=0;i<bands;i++){ctx.fillStyle=i%2?'#2C7A4C':'#2F8452';ctx.fillRect(X(-1),Y(m.L*i/bands),(m.W+2)*SC,m.L/bands*SC+1);}
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=Math.max(1.5,.13*SC);
+  ctx.strokeRect(X(0),Y(0),m.W*SC,m.L*SC);
+  ctx.beginPath();ctx.moveTo(X(0),Y(m.L/2));ctx.lineTo(X(m.W),Y(m.L/2));ctx.stroke();
+  ctx.beginPath();ctx.arc(X(m.W/2),Y(m.L/2),(m.n===3?4:5)*SC,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(X(m.W/2),Y(m.L/2),.3*SC,0,Math.PI*2);ctx.fill();
+  for(const e of [0,1]){
+        ctx.strokeRect(X(m.W/2-m.boxW/2),Y(e?m.L-m.boxD:0),m.boxW*SC,m.boxD*SC);
+    // ゴール
+    const gw=m.goalW,gd=1.5;const gy=e?m.L:-gd;
+    ctx.save();ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(X(m.W/2-gw/2),Y(gy),gw*SC,gd*SC);
+    ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.beginPath();
+    for(let x=0;x<=gw;x+=.75){ctx.moveTo(X(m.W/2-gw/2+x),Y(gy));ctx.lineTo(X(m.W/2-gw/2+x),Y(gy+gd));}
+    for(let y=0;y<=gd;y+=.5){ctx.moveTo(X(m.W/2-gw/2),Y(gy+y));ctx.lineTo(X(m.W/2+gw/2),Y(gy+y));}
+    ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,.2*SC);ctx.strokeRect(X(m.W/2-gw/2),Y(gy),gw*SC,gd*SC);ctx.restore();
+  }
+  // まもる方向の めじるし
+  const b=m.ball;
+  // かげ
+  const ps=m.players.slice().sort((a,c)=>a.y-c.y);
+  ctx.fillStyle='rgba(0,0,0,.25)';
+  for(const p of ps){ctx.beginPath();ctx.ellipse(X(p.x)+2,Y(p.y)+3,R*SC,R*SC*.8,0,0,Math.PI*2);ctx.fill();}
+  // うごかしている選手の わっか
+  const c=m.ctrl;
+  if(c){ctx.strokeStyle='#C8F43B';ctx.lineWidth=3;ctx.beginPath();ctx.arc(X(c.x),Y(c.y),R*SC+5,0,Math.PI*2);ctx.stroke();}
+  for(const p of ps){
+    const t=m.teams[p.team];let col=t.c,dk=t.d;
+    if(p.role==='gk'){col=p.team===0?'#FFD23F':'#B98CFF';dk=p.team===0?'#8F6E00':'#5A3A9E';}
+    const r=R*SC*(p.diveT>0?1.15:1);
+    ctx.fillStyle=col;ctx.strokeStyle=dk;ctx.lineWidth=Math.max(1.5,.14*SC);
+    ctx.beginPath();ctx.arc(X(p.x),Y(p.y),r,0,Math.PI*2);ctx.fill();ctx.stroke();
+    // むき
+    ctx.fillStyle=dk;ctx.beginPath();const fx=p.fx,fy=p.fy;
+    ctx.moveTo(X(p.x+fx*R*1.35),Y(p.y+fy*R*1.35));ctx.lineTo(X(p.x+fx*R*.7-fy*R*.45),Y(p.y+fy*R*.7+fx*R*.45));ctx.lineTo(X(p.x+fx*R*.7+fy*R*.45),Y(p.y+fy*R*.7-fx*R*.45));ctx.fill();
+    ctx.fillStyle=lum(col)>150?'#0F2A1F':'#FFFFFF';ctx.font='900 '+Math.max(9,Math.round(R*SC*.95))+'px '+FONT;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.num,X(p.x),Y(p.y)+.5);
+    if(p.tackleT>0){ctx.strokeStyle='rgba(255,179,71,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(p.x),Y(p.y),r+3,0,Math.PI*2);ctx.stroke();}
+    if(p.team===0&&p.pressT>0&&p!==c){ctx.strokeStyle='rgba(255,255,255,.7)';ctx.setLineDash([3,3]);ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(p.x),Y(p.y),r+3,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
+  }
+  if(c){
+    const cx=X(c.x),cy=Y(c.y)-R*SC-10;
+    ctx.fillStyle='#C8F43B';ctx.beginPath();ctx.moveTo(cx,cy+6);ctx.lineTo(cx-6,cy-3);ctx.lineTo(cx+6,cy-3);ctx.fill();
+    ctx.font='700 11px '+FONT;ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(c.name,cx,cy-11);
+    if(c.stam<.99){const w=28;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(cx-w/2,Y(c.y)+R*SC+6,w,4);ctx.fillStyle=c.stam>.3?'#C8F43B':'#FFB347';ctx.fillRect(cx-w/2,Y(c.y)+R*SC+6,w*c.stam,4);}
+    if(IN.charge&&b.owner===c){const pw=Math.min(1,IN.chargeT/.8);const w=40;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(cx-w/2,cy-30,w,7);ctx.fillStyle=pw>.9?'#E8433A':'#FFB347';ctx.fillRect(cx-w/2,cy-30,w*pw,7);}
+  }
+  // ボール
+  for(let i=0;i<b.trail.length;i++){const t=b.trail[i];ctx.fillStyle='rgba(255,255,255,'+(.08+i*.05)+')';ctx.beginPath();ctx.arc(X(t.x),Y(t.y),BR*SC*.9,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(X(b.x)+1.5,Y(b.y)+2,Math.max(3.5,BR*SC),0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.strokeStyle='#222';ctx.lineWidth=1;ctx.beginPath();ctx.arc(X(b.x),Y(b.y),Math.max(3.5,BR*SC),0,Math.PI*2);ctx.fill();ctx.stroke();
+  // もじ
+  let msg=m.msg,sub=m.sub;
+  if(!msg&&m.flash&&m.flash.t>0){msg=m.flash.txt;sub='';}
+  if(msg){
+    ctx.textAlign='center';ctx.textBaseline='middle';const f=FONT;
+    const big=msg==='ゴール！';ctx.font='900 '+(big?44:28)+'px '+f;
+    ctx.lineWidth=6;ctx.strokeStyle='rgba(15,42,31,.9)';ctx.strokeText(msg,VW/2,VH/2-10);ctx.fillStyle=big?'#C8F43B':'#fff';ctx.fillText(msg,VW/2,VH/2-10);
+    if(sub){ctx.font='900 18px '+f;ctx.lineWidth=5;ctx.strokeText(sub,VW/2,VH/2+26);ctx.fillStyle='#fff';ctx.fillText(sub,VW/2,VH/2+26);}
+  }
+}
+let lastHud='';
+function hud(m){
+  const t=Math.ceil(m.time);const s=m.score[0]+' - '+m.score[1]+'|'+t;
+  if(s===lastHud)return;lastHud=s;
+  $('#hScore').textContent=m.score[0]+' - '+m.score[1];
+  $('#hClock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+}
+function padLabels(m){
+  const b=m.ball;const def=!(b.owner&&b.owner.team===0);
+  const k=def?'d':'a';if(padLabels.k===k)return;padLabels.k=k;
+  $('#bPass').textContent=def?'きりかえ':'パス';
+  $('#bThru').textContent=def?'プレス':'スルー';
+  $('#bShoot').textContent=def?'タックル':'シュート';
+  $('#bShoot').classList.toggle('def',def);
+}
+
+/* ---- ループ ---- */
+let raf=0,lastT=0,acc=0,paused=false;
+function loop(ts){
+  raf=requestAnimationFrame(loop);
+  if(!M)return;
+  let dt=Math.min(.1,(ts-(lastT||ts))/1000);lastT=ts;
+  if(!paused){acc+=dt;const st=1/60;while(acc>=st){update(M,st);if(M.flash)M.flash.t-=st;acc-=st;}}
+  if(!M)return;
+  draw(M);hud(M);padLabels(M);
+}
+function startMatch(opt,end){
+  const away=kitFor(opt.away,opt.home);
+  M=newMatch(Object.assign({},opt,{away}));onMatchEnd=end;
+  $('#app').hidden=true;$('#game').hidden=false;$('#rot').classList.add('ingame');
+  $('#hName0').textContent=opt.home.name;$('#hName1').textContent=away.name;
+  $('#hDot0').style.background=opt.home.c;$('#hDot1').style.background=away.c;
+  lastHud='';padLabels.k='';paused=false;$('#overlay').hidden=true;resetInput();
+  resize();lastT=0;acc=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+  SND.whistle(1);
+}
+function leaveGame(){cancelAnimationFrame(raf);M=null;$('#game').hidden=true;$('#app').hidden=false;$('#rot').classList.remove('ingame');resetInput();}
+function finishMatch(m){
+  const res={score:m.score.slice(),shots:m.shots.slice(),poss:m.poss.slice(),scorers:m.scorers.slice(),teams:m.teams,n:m.n};
+  setTimeout(()=>{leaveGame();onMatchEnd&&onMatchEnd(res);},50);
+}
+function setPause(v){if(!M)return;paused=v;$('#overlay').hidden=!v;$('#bSound').textContent='おと：'+(S.sound?'オン':'オフ');resetInput();}
+
+/* ---- 入力 ---- */
+function resetInput(){IN.jx=IN.jy=0;IN.dash=false;IN.charge=false;IN.chargeT=0;IN.act.length=0;joyRelease();keys.clear();document.querySelectorAll('.gbtn').forEach(b=>b.classList.remove('dn'));}
+const jz=$('#joyzone'),jb=$('#joybase'),jk=$('#joyknob');let joyId=null,joyC={x:0,y:0};
+function joyRelease(){joyId=null;IN.jx=IN.jy=0;jk.style.transform='';jb.style.left='24px';jb.style.top='24px';}
+jz.addEventListener('pointerdown',e=>{e.preventDefault();if(joyId!==null)return;joyId=e.pointerId;jz.setPointerCapture(e.pointerId);const r=jz.getBoundingClientRect();const x=clamp(e.clientX-r.left,62,r.width-62),y=clamp(e.clientY-r.top,62,r.height-62);jb.style.left=(x-62)+'px';jb.style.top=(y-62)+'px';joyC={x:r.left+x,y:r.top+y};joyMove(e);});
+function joyMove(e){if(e.pointerId!==joyId)return;let dx=e.clientX-joyC.x,dy=e.clientY-joyC.y;const d=hyp(dx,dy),mx=50;if(d>mx){dx=dx/d*mx;dy=dy/d*mx;}jk.style.transform='translate('+dx+'px,'+dy+'px)';IN.jx=dx/mx;IN.jy=dy/mx;}
+jz.addEventListener('pointermove',e=>{e.preventDefault();joyMove(e);});
+const joyEnd=e=>{if(e.pointerId===joyId)joyRelease();};
+jz.addEventListener('pointerup',joyEnd);jz.addEventListener('pointercancel',joyEnd);
+function btn(id,down,up){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);el.classList.add('dn');down();});const u=e=>{if(!el.classList.contains('dn'))return;el.classList.remove('dn');up&&up();};el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('contextmenu',e=>e.preventDefault());}
+function shootDown(){IN.act.push({t:'shootDown'});IN.charge=true;IN.chargeT=0;}
+function shootUp(){if(!IN.charge)return;IN.charge=false;IN.act.push({t:'shootUp',power:Math.min(1,IN.chargeT/.8)});IN.chargeT=0;}
+btn('#bPass',()=>IN.act.push({t:'pass'}));
+btn('#bThru',()=>IN.act.push({t:'thru'}));
+btn('#bShoot',shootDown,shootUp);
+$('#game').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+$('#bPause').addEventListener('click',()=>setPause(true));
+$('#bResume').addEventListener('click',()=>setPause(false));
+$('#bSound').addEventListener('click',()=>{S.sound=!S.sound;save();if(S.sound)SND.init();$('#bSound').textContent='おと：'+(S.sound?'オン':'オフ');});
+$('#bQuit').addEventListener('click',()=>{leaveGame();go('home');});
+const keys=new Set();
+function keyAxes(){let x=0,y=0;if(keys.has('ArrowLeft')||keys.has('KeyA'))x--;if(keys.has('ArrowRight')||keys.has('KeyD'))x++;if(keys.has('ArrowUp')||keys.has('KeyW'))y--;if(keys.has('ArrowDown')||keys.has('KeyS'))y++;const l=hyp(x,y);if(l){x/=l;y/=l;}IN.jx=x*.85;IN.jy=y*.85;IN.dash=keys.has('ShiftLeft')||keys.has('ShiftRight');}
+document.addEventListener('keydown',e=>{
+  if(!M)return;SND.init();
+  if(e.code==='KeyP'||e.code==='Escape'){setPause(!paused);return;}
+  if(paused)return;
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();
+  if(e.repeat)return;
+  keys.add(e.code);
+  if(e.code==='KeyZ'||e.code==='KeyJ')IN.act.push({t:'pass'});
+  else if(e.code==='KeyC'||e.code==='KeyL')IN.act.push({t:'thru'});
+  else if(e.code==='KeyX'||e.code==='KeyK'||e.code==='Space')shootDown();
+  if(joyId===null)keyAxes();
+});
+document.addEventListener('keyup',e=>{
+  if(!M)return;keys.delete(e.code);
+  if(e.code==='KeyX'||e.code==='KeyK'||e.code==='Space')shootUp();
+  if(joyId===null)keyAxes();
+});
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('#keyhint').hidden=false;
+
+/* ================= がめん ================= */
+const app=$('#app');
+let view='home',prevView='home',sel=null,RES=null,punlocked=false,resetStep=0,detail=null,lastView='',colFilter='ALL',editName=false;
+function tabs(on){return '<nav class="tabs">'+[['home','ホーム'],['team','チーム'],['book','ずかん'],['parent','おや']].map(([k,l])=>'<button class="tab'+(on===k?' on':'')+'" data-go="'+k+'">'+l+'</button>').join('')+'</nav>';}
+function render(){
+  const v={home:homeView,team:teamView,book:bookView,card:cardView,result:resultView,scout:scoutView,parent:parentView,how:howView}[view]();
+  app.innerHTML='<div class="screen">'+v+'</div>';
+  if(view!==lastView){window.scrollTo(0,0);lastView=view;}
+}
+function go(v){if(v!=='card')prevView=view;view=v;sel=null;resetStep=0;render();}
+
+function jersey(num,col){const ink=inkFor(col);return '<svg viewBox="0 0 60 52" aria-hidden="true"><path d="M20 3 L10 6 L1 15 L8 23 L13 19 L13 50 L47 50 L47 19 L52 23 L59 15 L50 6 L40 3 Q30 11 20 3Z" fill="'+col+'" stroke="rgba(0,0,0,.45)" stroke-width="2"/><text x="30" y="40" text-anchor="middle" font-size="20" font-weight="900" fill="'+ink+'" font-family="sans-serif">'+num+'</text></svg>';}
+function cardHtml(id,opt){opt=opt||{};const c=byId(id);const own=S.owned[id];
+  if(!own&&!opt.reveal)return '<button class="pcard unk" '+(opt.act||'')+'><span class="q">?</span><span class="st">'+'★'.repeat(c.r)+'</span><span class="lv">'+POSNAME[c.pos]+'</span></button>';
+  const lv=own?own.lv:1;const o=Math.round(ovrAs(c.pos,statsOf(c,lv)));
+  return '<button class="pcard r'+c.r+'" '+(opt.act||'')+'>'+(opt.isNew?'<span class="new">NEW</span>':'')+'<span class="top"><span class="ovr">'+o+'</span><span class="pos">'+c.pos+'</span></span>'+jersey(c.num,myColor().c)+'<span class="nm">'+esc(c.name)+'</span><span class="st">'+'★'.repeat(c.r)+'</span>'+(own?'<span class="lv">Lv '+lv+'</span>':'')+'</button>';}
+
+/* ---------- ホーム ---------- */
+function homeView(){
+  const P=teamPower();const si=S.stage;const opp=oppFor(si);const owned=Object.keys(S.owned).length;
+  const top='<div class="topbar"><a class="iconbtn" href="../hub/" aria-label="もどる">‹</a><div class="grow"><div class="sub">あつめて そだてて じぶんで たたかう</div><h1 style="font-size:24px">ドリーム スタジアム</h1></div></div>';
+  if(S.pending)return top+'<div class="card col"><b>スカウトが まってるよ</b><div class="sub">まえの しあいの ごほうびを まだ えらんで いないよ。</div></div><button class="big" data-go="scout">スカウトへ いく</button><div class="spacer"></div>'+tabs('home');
+  const list=[];const maxShow=Math.max(S.stage,STAGES.length-1);
+  for(let i=0;i<=maxShow;i++){const o=oppFor(i);const lock=i>S.stage;const done=S.cleared.includes(i);
+    list.push('<button class="stage'+(lock?' lock':'')+'" '+(lock?'disabled':'data-act="play" data-i="'+i+'"')+'><span class="no" style="background:'+o.c+';color:'+inkFor(o.c)+'">'+(o.cup?'C':i+1)+'</span><span class="grow"><span style="font-weight:900">'+esc(o.n)+'</span><br><span class="stars">'+'★'.repeat(starsFor(o.r))+'</span> <span class="sub">つよさ '+o.r+'</span></span><span class="tag">'+(done?'クリア':lock?'まだ':'あそべる')+'</span></button>');}
+  const col=myColor();
+  return top+
+    '<div class="card row"><span class="dot" style="background:'+col.c+'"></span><div class="grow"><b>'+esc(S.team.name)+'</b><div class="sub">チームの つよさ <b style="color:var(--fg);font-size:16px">'+P.total+'</b>　カード '+owned+' / '+CARDS.length+'　TP '+S.tp+'</div><div class="sub">'+S.played+'しあい　'+S.win+'かち '+S.draw+'わけ '+S.lose+'まけ</div></div></div>'+
+    (P.full?'<button class="big" data-act="play" data-i="'+si+'" style="flex-direction:column;gap:0;line-height:1.3">キックオフ！<span style="font-size:13px;font-weight:700">つぎの あいて：'+esc(opp.n)+'</span></button>':'<button class="big" data-go="team">チームを ととのえよう</button>')+
+    '<div class="col"><h2>しあいの じかん</h2><div class="chips">'+[2,3].map(v=>'<button class="chip'+(S.minutes===v?' on':'')+'" data-act="minutes" data-v="'+v+'">'+(v===2?'2ふん':'3ぷん')+'</button>').join('')+'<button class="chip" data-go="how">あそびかた</button></div></div>'+
+    '<h2>たいせん あいて</h2><div class="col">'+list.join('')+'</div>'+
+    '<div class="note">カードの せんしゅが そのまま しあいに でるよ。シュートが うまい せんしゅは シュートが まっすぐ、はやい せんしゅは あしが はやい。しあいに でると せんしゅが そだつ。かつか ひきわけで スカウトから あたらしい せんしゅを 1にん えらべるよ。</div>'+
+    '<div class="spacer"></div>'+tabs('home');
+}
+
+/* ---------- チーム ---------- */
+function teamView(){
+  const F=FORMS[S.form];const P=teamPower();const col=myColor();
+  const slots=F.map(([pos,x,y],i)=>{const id=S.slots[i];const c=id&&byId(id);const r=slotRating(pos,id);const mis=c&&c.pos!==pos;
+    return '<button class="slot'+(sel===i?' sel':'')+'" style="left:'+x+'%;top:'+(y*0.9+5)+'%" data-act="slot" data-i="'+i+'"><span class="sd'+(c?'':' empty')+'" style="background:'+(pos==='GK'?'#FFD23F':col.c)+';color:'+inkFor(pos==='GK'?'#FFD23F':col.c)+'">'+(c?c.num:pos)+'</span><span class="sn">'+(c?esc(c.name.split('・')[0]):pos)+'</span>'+(c?'<span class="sr'+(mis?' bad':'')+'">'+pos+' '+r+'</span>':'')+'</button>';}).join('');
+  const lines='<div class="ln" style="left:-2px;right:-2px;top:50%;height:0;border-width:2px 0 0"></div><div class="ln" style="left:28%;right:28%;bottom:-2px;height:14%;border-bottom:0"></div><div class="ln" style="left:28%;right:28%;top:-2px;height:14%;border-top:0"></div><div class="ln" style="left:50%;top:50%;width:24%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)"></div>';
+  let list='';
+  if(sel!==null){const pos=F[sel][0];const ids=Object.keys(S.owned).sort((a,b)=>slotRating(pos,b)-slotRating(pos,a));
+    list='<div class="card col" style="background:var(--card2)"><div class="row"><div class="grow" style="font-weight:900">'+POSNAME[pos]+'（'+pos+'）に だれを いれる？</div><button class="smallbtn" data-act="unsel">とじる</button></div><div class="plist">'+
+      ids.map(id=>{const c=byId(id);const j=S.slots.indexOf(id);return '<button class="prow" data-act="put" data-id="'+id+'"><span class="o" style="color:'+(c.pos===pos?'var(--accent)':'var(--gold)')+'">'+slotRating(pos,id)+'</span><span class="grow"><span style="font-weight:900">'+esc(c.name)+'</span><br><span class="sub">'+c.pos+'　Lv '+lvOf(id)+'　'+'★'.repeat(c.r)+(c.skill?'　'+SKILLS[c.skill].n:'')+'</span></span>'+(j===sel?'<span class="tag">いま ここ</span>':j>=0?'<span class="tag">でてる</span>':'')+'</button>';}).join('')+'</div></div>';}
+  return '<div class="topbar"><div><div class="sub">しあいに でる 6にん</div><h1>フォーメーション</h1></div><span class="pill">つよさ '+P.total+'</span></div>'+
+    '<div class="chips">'+Object.keys(FORMS).map(f=>'<button class="chip'+(S.form===f?' on':'')+'" data-act="form" data-f="'+f+'">'+f+'</button>').join('')+'</div>'+
+    '<div class="sub">'+S.form+'：'+FORM_TIP[S.form]+'。まるを タップして せんしゅを いれかえよう。きいろい すうじは ポジションが ちがう しるし（すこし よわくなる）。</div>'+
+    '<div class="pitch">'+lines+slots+'</div>'+list+
+    '<div class="grid2"><button class="big ghost" data-act="auto">おまかせ</button><button class="big quiet" data-act="editteam">なまえ・いろ</button></div>'+
+    (editName?'<div class="card col"><label for="tn">チームの なまえ<input type="text" id="tn" maxlength="12" value="'+esc(S.team.name)+'"></label><div class="sub">ユニフォームの いろ</div><div class="chips">'+MY_COLORS.map((c,i)=>'<button class="swatch'+(S.team.color===i?' on':'')+'" style="background:'+c.c+'" data-act="color" data-c="'+i+'" aria-label="'+c.name+'"></button>').join('')+'</div><button class="big" data-act="savename">きめた</button></div>':'')+
+    '<div class="spacer"></div>'+tabs('team');
+}
+
+/* ---------- ずかん ---------- */
+function bookView(){const owned=Object.keys(S.owned).length;const f=colFilter;
+  const list=CARDS.filter(c=>f==='ALL'||c.pos===f);
+  const html=list.map(c=>cardHtml(c.id,{act:'data-act="detail" data-id="'+c.id+'"',isNew:S.owned[c.id]&&!S.seen[c.id]&&!c.starter})).join('');
+  const byR=[1,2,3,4].map(r=>{const all=CARDS.filter(c=>c.r===r);return RARE_NAME[r]+' '+all.filter(c=>S.owned[c.id]).length+'/'+all.length;}).join('　');
+  return '<div class="topbar"><div><div class="sub">あつめた せんしゅ</div><h1>ずかん '+owned+' / '+CARDS.length+'</h1></div><span class="pill gold">TP '+S.tp+'</span></div>'+
+    '<div class="sub">'+byR+'</div>'+
+    '<div class="chips">'+[['ALL','ぜんぶ'],['FW','FW'],['MF','MF'],['DF','DF'],['GK','GK']].map(([k,l])=>'<button class="chip'+(f===k?' on':'')+'" data-act="filter" data-f="'+k+'">'+l+'</button>').join('')+'</div>'+
+    '<div class="cgrid">'+html+'</div><div class="sub">カードを タップすると くわしく みられるよ。TP（トレーニングポイント）を つかうと せんしゅを そだてられる。</div><div class="spacer"></div>'+tabs('book');}
+
+function cardView(){const id=detail;const c=byId(id);const own=S.owned[id];
+  const back='<div class="topbar"><button class="iconbtn" data-act="back" aria-label="もどる">‹</button><div class="sub">せんしゅ</div><div style="width:44px"></div></div>';
+  if(!own)return back+'<div style="width:46%;margin:0 auto">'+cardHtml(id)+'</div><div class="card col"><div style="font-weight:900">まだ であって いない せんしゅ</div><div class="sub">'+RARE_NAME[c.r]+'（'+'★'.repeat(c.r)+'）の '+POSNAME[c.pos]+'。しあいの あとの スカウトで であえるかも。'+(c.r>=3?'つよい あいてに かつと であいやすいよ。':'')+'</div></div><div class="spacer"></div>'+tabs('book');
+  if(!S.seen[id]){S.seen[id]=1;save();}
+  const s=statsOf(c,own.lv);
+  const rows=(c.pos==='GK'?[['gk','セーブ（とめる ちから）'],['pa','パス'],['df','まもり']]:[['sh','シュート（まっすぐ・つよく）'],['dr','ドリブル（とられにくい・はやさ）'],['pa','パス（ずれにくい）'],['df','まもり（うばう ちから）']]).map(([k,l])=>'<div><div class="row"><span class="grow" style="font-weight:700">'+l+'</span><b>'+s[k]+'</b></div><div class="bar"><i style="width:'+s[k]+'%"></i></div></div>').join('');
+  const max=own.lv>=MAXLV[c.r];const j=S.slots.indexOf(id);
+  return back+'<div style="width:46%;margin:0 auto">'+cardHtml(id)+'</div>'+
+    '<div class="paper"><div><div class="sub" style="font-weight:700">'+RARE_NAME[c.r]+'　'+POSNAME[c.pos]+'　せばんごう '+c.num+'</div><div style="font-size:22px;font-weight:900">'+esc(c.name)+'</div></div>'+rows+
+    (c.skill?'<div class="skillnote"><b>とくぎ：'+SKILLS[c.skill].n+'</b><br>'+SKILLS[c.skill].d+'</div>':'')+
+    '<div><div class="row"><span class="grow" style="font-weight:700">レベル '+own.lv+' / '+MAXLV[c.r]+'</span><span class="sub">'+(max?'さいこう レベル！':'つぎまで '+(need(own.lv)-own.xp))+'</span></div><div class="bar"><i style="width:'+(max?100:Math.round(own.xp*100/need(own.lv)))+'%;background:#C8A000"></i></div></div>'+
+    '<div class="sub">'+(j>=0?'いま しあいに でているよ。':'ベンチに いるよ。')+'</div></div>'+(j<0?'<button class="big ghost" data-act="autoback">おまかせで ならべなおす</button>':'')+
+    (max?'':'<button class="big" data-act="train" '+(S.tp>0?'':'disabled style="opacity:.5"')+'>トレーニング（TP 1 → けいけんち +50）</button><div class="sub" style="text-align:center">のこりの TP：'+S.tp+'</div>')+
+    '<div class="spacer"></div>'+tabs(prevView==='team'?'team':prevView==='home'?'home':'book');}
+
+/* ---------- あそびかた ---------- */
+function howView(){
+  return '<div class="topbar"><button class="iconbtn" data-go="home" aria-label="もどる">‹</button><h1 class="grow">あそびかた</h1></div>'+
+  '<div class="card"><ol class="how">'+
+   '<li>「チーム」で しあいに でる 6にん（キーパー＋5にん）を えらぶよ。</li>'+
+   '<li>しあいでは ひだりがわを ゆびで なぞると、<b>みどりの わっか</b>の せんしゅが うごく。おおきく たおすと ダッシュ！</li>'+
+   '<li><b>パス</b>・<b>スルー</b>・<b>シュート</b>（ながおしで パワー）で せめよう。あいての ボールの ときは <b>きりかえ</b>・<b>プレス</b>・<b>タックル</b> に かわるよ。</li>'+
+   '<li>カードの のうりょくが しあいに でる。ドリブルが たかいと はやくて とられにくい、シュートが たかいと まっすぐ とぶ、まもりが たかいと うばいやすい。</li>'+
+   '<li>しあいに でた せんしゅは けいけんちで そだつ。ゴールを きめた せんしゅは もっと そだつよ。</li>'+
+   '<li>かつと つぎの あいてと たたかえる。かつか ひきわけで スカウト（3にんから 1にん）。</li>'+
+  '</ol></div>'+
+  '<div class="card col" style="gap:6px"><b>パソコンの キーボード</b><div class="sub"><span class="key">←↑↓→</span> いどう　<span class="key">Shift</span> ダッシュ<br><span class="key">Z</span> パス　<span class="key">X</span> シュート（ながおし）　<span class="key">C</span> スルー　<span class="key">P</span> ていし</div></div>'+
+  '<div class="note">せんしゅや チームの なまえは ぜんぶ つくりもの。おかねで カードを かう しくみは ないよ。</div>'+
+  '<div class="spacer"></div><button class="big" data-go="home">わかった！</button>';
+}
+
+/* ---------- しあい ---------- */
+function startStage(si){
+  if(!teamPower().full){toast('6にん そろえよう');go('team');return;}
+  const opp=oppFor(si);const col=myColor();
+  const home={name:S.team.name,c:col.c,d:col.d,me:true};
+  let away={name:opp.n,c:opp.c,d:shade(opp.c,.55)};
+  if(colDist(away.c,'#2F8452')<130)away=Object.assign(away,{c:'#F4F4F4',d:'#8A9690'}); /* しばふと おなじ いろは みえにくい */
+  const diff=clamp((opp.r-46)/18,0,2.2);
+  startMatch({minutes:S.minutes,diff,home,away,homeLine:homeLine(),awayLine:awayLine(opp)},res=>afterMatch(si,opp,res));
+}
+function afterMatch(si,opp,res){
+  const hs=res.score[0],as=res.score[1];const win=hs>as,draw=hs===as;const first=win&&!S.cleared.includes(si);
+  const scorers={};res.scorers.forEach(s=>{if(s.team===0&&s.id)scorers[s.id]=(scorers[s.id]||0)+1;});
+  const base=win?40:draw?30:20;const ups=[];
+  S.slots.forEach(id=>{const o=S.owned[id];const c=byId(id);if(!o)return;const before=o.lv;o.xp+=base+(scorers[id]||0)*15;
+    while(o.lv<MAXLV[c.r]&&o.xp>=need(o.lv)){o.xp-=need(o.lv);o.lv++;}if(o.lv>=MAXLV[c.r])o.xp=0;if(o.lv>before)ups.push([id,before,o.lv]);});
+  const tp=win?2:1;S.tp+=tp;
+  S.played++;S.goals+=hs;if(win)S.win++;else if(draw)S.draw++;else S.lose++;
+  if(win){if(!S.cleared.includes(si))S.cleared.push(si);if(si>=S.stage)S.stage=si+1;}
+  const special=first&&STAGE_REWARD[si]?STAGE_REWARD[si]:(first&&si>=STAGES.length?3:0);
+  S.pending=win||draw?makeOffer(win,draw,si,special):null;
+  S.logs.push({at:Date.now(),opp:opp.n,si,hs,as,power:teamPower().total,shots:res.shots[0]});if(S.logs.length>200)S.logs.shift();
+  RES={res,win,draw,opp,ups,scorers,tp,first,base};save();
+  prevView='home';view='result';render();
+}
+function makeOffer(win,draw,si,special){const pool=CARDS.filter(c=>!S.owned[c.id]);if(!pool.length)return {cards:[],tp:3};
+  const lvl=Math.min(si,10);const w=win?[40-lvl*3,38,18+lvl*2,4+lvl]:draw?[55,33,10,2]:[65,28,6,1];
+  const out=[];const used=new Set();
+  if(special){let p=pool.filter(c=>c.r>=special&&!used.has(c.id));if(!p.length)p=pool.filter(c=>!used.has(c.id));if(p.length){const c=pick(p);out.push(c.id);used.add(c.id);}}
+  let guard=0;while(out.length<3&&guard++<200){const r=wpick([1,2,3,4],w.map(x=>Math.max(1,x)));let p=pool.filter(c=>c.r===r&&!used.has(c.id));if(!p.length)p=pool.filter(c=>!used.has(c.id));if(!p.length)break;const c=pick(p);out.push(c.id);used.add(c.id);}
+  return {cards:shuffle(out),special:!!special};}
+function statsHtml(res){
+  const pt=res.poss[0]+res.poss[1]||1;const p0=Math.round(res.poss[0]/pt*100);
+  const sc=res.scorers.map(s=>'<div class="row" style="gap:8px"><span class="dot" style="background:'+res.teams[s.team].c+'"></span><span class="grow">'+esc(s.name)+'</span><span class="sub">'+Math.floor(s.t/60)+'ふん'+String(Math.floor(s.t%60)).padStart(2,'0')+'びょう</span></div>').join('');
+  return '<div class="grid2"><div class="stat"><span class="l">シュート</span><span class="v">'+res.shots[0]+' - '+res.shots[1]+'</span></div><div class="stat"><span class="l">ボールを もっていた じかん</span><span class="v">'+p0+'% - '+(100-p0)+'%</span></div></div>'+
+  (sc?'<div class="col" style="gap:6px"><b>ゴールした せんしゅ</b>'+sc+'</div>':'');
+}
+function resultView(){if(!RES)return homeView();const r=RES.res;const msg=RES.win?'かった！':RES.draw?'ひきわけ':'まけちゃった…';
+  return '<div class="result'+(RES.win?'':' ng')+'">'+msg+'</div>'+
+   '<div class="paper"><div class="vs"><div class="nm">'+esc(r.teams[0].name)+'</div><div class="score">'+r.score[0]+' - '+r.score[1]+'</div><div class="nm">'+esc(r.teams[1].name)+'</div></div>'+statsHtml(r)+'</div>'+
+   (RES.first?'<div class="card" style="background:var(--accent);color:var(--accent-ink);font-weight:900">はじめて かった！ つぎの あいてと たたかえるよ。</div>':'')+
+   (!RES.win?'<div class="sub">ヒント：「チーム」で ポジションを あわせたり、TPで せんしゅを そだてると つよく なるよ。</div>':'')+
+   '<div class="paper"><div style="font-weight:900">ごほうび</div><div>しあいに でた 6にんに けいけんち +'+RES.base+'（ゴールした せんしゅは もっと）</div><div>TP +'+RES.tp+'</div>'+
+   (RES.ups.length?'<div class="col" style="gap:4px">'+RES.ups.map(([id,a,b])=>'<div class="lvup">レベルアップ！ '+esc(byId(id).name)+'　Lv '+a+' → '+b+'</div>').join('')+'</div>':'')+'</div>'+
+   (S.pending?'<button class="big" data-go="scout">スカウトへ（1にん えらべる）</button>':'<div class="sub">かつか ひきわけだと スカウトで あたらしい せんしゅに であえるよ。</div><button class="big" data-go="home">ホームへ</button>')+'<div class="spacer"></div>';}
+function scoutView(){const p=S.pending;if(!p){view='home';return homeView();}
+  if(!p.cards.length)return '<div class="topbar"><div><h1>スカウト</h1></div></div><div class="card">ぜんいん あつめた！ すごい！ かわりに TP +3 だよ。</div><button class="big" data-act="takeTp">うけとる</button><div class="spacer"></div>';
+  return '<div class="topbar"><div><div class="sub">スカウト'+(p.special?'（とくべつ）':'')+'</div><h1>だれを チームに いれる？</h1></div></div>'+
+   '<div class="sub">3にんの なかから 1にん えらぼう。つよい あいてに かつほど ★の おおい せんしゅが きやすいよ。</div>'+
+   '<div class="cgrid">'+p.cards.map(id=>cardHtml(id,{reveal:true,act:'data-act="scoutpick" data-id="'+id+'"'})).join('')+'</div>'+
+   '<div class="col" style="gap:6px">'+p.cards.map(id=>{const c=byId(id);return '<div class="sub"><b style="color:var(--fg)">'+esc(c.name)+'</b>　'+POSNAME[c.pos]+'　'+RARE_NAME[c.r]+(c.skill?'　とくぎ：'+SKILLS[c.skill].n:'')+'</div>';}).join('')+'</div><div class="spacer"></div>';}
+
+/* ---------- おや ---------- */
+function parentView(){
+  if(!punlocked)return '<div class="topbar"><div><div class="sub">おやの 画面</div><h1>パスコード</h1></div></div><div class="card col"><label for="pc">パスコード<input type="password" id="pc" inputmode="numeric"></label><button class="big" data-act="unlock">ひらく</button></div><div class="spacer"></div>'+tabs('parent');
+  const L=S.logs,n=L.length,w=L.filter(l=>l.hs>l.as).length,d=L.filter(l=>l.hs===l.as).length;
+  const changed=L.length?'最初の試合のチーム力 '+L[0].power+' → 最新 '+L[L.length-1].power:'まだ試合の記録がない';
+  const rows=L.slice(-10).reverse().map(l=>{const dt=new Date(l.at);return '<tr><td>'+(dt.getMonth()+1)+'/'+dt.getDate()+'</td><td>'+esc(l.opp)+'</td><td>'+l.hs+'-'+l.as+'</td><td>'+l.power+'</td></tr>';}).join('');
+  return '<div class="topbar"><div class="sub">おやの 画面</div><button class="iconbtn" data-act="lockp" aria-label="ロックする">×</button></div>'+
+   '<div class="paper"><div><div class="sub" style="font-weight:700;letter-spacing:.08em">観察ノート</div><div style="font-size:22px;font-weight:900">これまでのようす</div></div>'+
+   '<div class="grid3"><div class="stat"><div class="l">試合数</div><div class="v">'+n+'</div></div><div class="stat"><div class="l">勝ち/分け</div><div class="v">'+w+'/'+d+'</div></div><div class="stat"><div class="l">カード</div><div class="v">'+Object.keys(S.owned).length+'</div></div></div>'+
+   '<div class="skillnote">'+changed+'。到達ステージ：'+(S.stage+1)+'。フォーメーション：'+S.form+'。通算ゴール：'+S.goals+'。</div>'+
+   (rows?'<table><tr><th>日付</th><th>相手</th><th>結果</th><th>チーム力</th></tr>'+rows+'</table>':'')+
+   '<div class="sub">見るポイント：操作のうまさ（パスをつなぐ、タイミングよくタックル）と、チーム作り（ポジションを合わせる、誰をTPで育てるか）の両方で勝ち方が変わる。負けた後に「チーム」を見直していれば、数字を見て考える力が育っている。</div>'+
+   '<div class="sub">課金・広告・外部送信はない。カードは試合の後に3枚から1枚を選ぶ形で、遊ぶほど集まる。選手名・チーム名はすべて架空。記録はこの端末の中だけに保存される（「ドリームチーム づくり」とは別の記録）。</div>'+
+   (resetStep===0?'<button class="smallbtn" style="background:#DCE8DF;color:var(--paper-ink)" data-act="reset1">記録をリセット</button>':'<div class="row"><span class="sub">カードも育成も消えます。本当に消しますか？</span><button class="smallbtn" data-act="reset2" style="background:#FFB347;color:#1A1400">消す</button><button class="smallbtn" style="background:#DCE8DF;color:var(--paper-ink)" data-act="reset0">やめる</button></div>')+
+   '</div><div class="spacer"></div>'+tabs('parent');}
+
+/* ---------- タップの しょり ---------- */
+app.addEventListener('click',ev=>{const b=ev.target.closest('[data-go],[data-act]');if(!b||b.disabled)return;
+  if(b.dataset.go){if(b.dataset.go==='team')editName=false;go(b.dataset.go);return;}
+  const a=b.dataset.act;
+  if(a==='play')startStage(+b.dataset.i);
+  else if(a==='minutes'){S.minutes=+b.dataset.v;save();render();}
+  else if(a==='slot'){sel=sel===+b.dataset.i?null:+b.dataset.i;render();if(sel!==null){const l=document.querySelector('.plist');if(l)l.parentElement.scrollIntoView({behavior:'smooth',block:'start'});}}
+  else if(a==='unsel'){sel=null;render();}
+  else if(a==='put'){const id=b.dataset.id;const j=S.slots.indexOf(id);if(j>=0&&j!==sel)S.slots[j]=S.slots[sel];S.slots[sel]=id;sel=null;save();render();}
+  else if(a==='form'){S.form=b.dataset.f;sel=null;save();render();}
+  else if(a==='autoback'){autoLineup();toast(S.slots.includes(detail)?'しあいに でるよ！':'いまは ベンチで じゅんび');render();}
+  else if(a==='auto'){autoLineup();toast('いちばん つよい ならびに したよ');render();}
+  else if(a==='editteam'){editName=!editName;render();}
+  else if(a==='color'){S.team.color=+b.dataset.c;const v=document.getElementById('tn');if(v)S.team.name=(v.value.trim()||S.team.name).slice(0,12);save();render();}
+  else if(a==='savename'){const v=document.getElementById('tn').value.trim();if(v)S.team.name=v.slice(0,12);editName=false;save();toast('きまり！');render();}
+  else if(a==='filter'){colFilter=b.dataset.f;render();}
+  else if(a==='detail'){detail=b.dataset.id;prevView=view;view='card';render();}
+  else if(a==='back'){view=prevView||'book';render();}
+  else if(a==='train'){if(S.tp<1)return;const o=S.owned[detail];const c=byId(detail);const before=o.lv;S.tp--;o.xp+=50;while(o.lv<MAXLV[c.r]&&o.xp>=need(o.lv)){o.xp-=need(o.lv);o.lv++;}if(o.lv>=MAXLV[c.r])o.xp=0;save();toast(o.lv>before?'レベルアップ！ Lv '+o.lv:'けいけんち +50');render();}
+  else if(a==='scoutpick'){const id=b.dataset.id;S.owned[id]={lv:1,xp:0,got:Date.now()};S.pending=null;save();detail=id;prevView='home';view='card';toast(byId(id).name+' が なかまに なった！');render();}
+  else if(a==='takeTp'){S.tp+=3;S.pending=null;save();go('home');}
+  else if(a==='unlock'){if(document.getElementById('pc').value===PARENT_CODE){punlocked=true;render();}else toast('ちがいます');}
+  else if(a==='lockp'){punlocked=false;render();}
+  else if(a==='reset1'){resetStep=1;render();}else if(a==='reset0'){resetStep=0;render();}
+  else if(a==='reset2'){S=defaultState();autoLineup();save();resetStep=0;toast('リセットしました');go('home');}
+});
+render();
+</script>
+</body>
+</html>
